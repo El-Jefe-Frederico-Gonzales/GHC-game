@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Country icon">
+  <rect width="48" height="48" rx="12" fill="#f7f2df"/>
+  <path d="M12 13h24v22H12z" fill="#fffdf5" stroke="#1f513f" stroke-width="2"/>
+  <path d="M12 13h24v7H12z" fill="#1b7c55"/>
+  <path d="M12 28h24v7H12z" fill="#d7a33c"/>
+  <path d="M18 20l4 4-4 4" fill="none" stroke="#1f513f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

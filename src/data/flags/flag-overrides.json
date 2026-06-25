@@ -1,0 +1,158 @@
+{
+  "ata": {
+    "flagKey": "aq",
+    "rationale": "flag-icons includes an Antarctica 4x3 SVG symbol. It is used as a local special-entity symbol for gameplay display.",
+    "neutralityNote": "Antarctica is treaty-governed and claim-sensitive; showing this symbol is not a sovereignty statement."
+  },
+  "fra": {
+    "flagKey": "fr",
+    "rationale": "Natural Earth omits a valid ISO alpha-2 code for this geometry row in the pinned source; France maps explicitly to the flag-icons France asset."
+  },
+  "nor": {
+    "flagKey": "no",
+    "rationale": "Natural Earth omits a valid ISO alpha-2 code for this geometry row in the pinned source; Norway maps explicitly to the flag-icons Norway asset."
+  },
+  "iot": {
+    "flagKey": "io",
+    "rationale": "British Indian Ocean Territory has a corresponding local flag-icons asset. It remains category disputed in the current Natural Earth-derived model.",
+    "neutralityNote": "The icon is a gameplay display symbol and does not resolve the documented dispute."
+  },
+  "flk": {
+    "flagKey": "fk",
+    "rationale": "Falkland Islands has a corresponding local flag-icons asset. It remains category disputed in the current Natural Earth-derived model.",
+    "neutralityNote": "The icon is a gameplay display symbol and does not resolve the documented dispute."
+  },
+  "gib": {
+    "flagKey": "gi",
+    "rationale": "Gibraltar has a corresponding local flag-icons asset. It remains category disputed in the current Natural Earth-derived model.",
+    "neutralityNote": "The icon is a gameplay display symbol and does not resolve the documented dispute."
+  },
+  "kos": {
+    "flagKey": "xk",
+    "rationale": "Kosovo lacks a stable ISO alpha-2 code in the pinned Natural Earth row; flag-icons provides the commonly used xk asset.",
+    "neutralityNote": "The icon is a gameplay display symbol for the Natural Earth entity and is not a sovereignty statement."
+  },
+  "psx": {
+    "flagKey": "ps",
+    "rationale": "Palestine has a corresponding local flag-icons asset keyed by PS.",
+    "neutralityNote": "The icon is a gameplay display symbol for the Natural Earth entity and is not a sovereignty statement."
+  },
+  "sah": {
+    "flagKey": "eh",
+    "rationale": "Western Sahara has a corresponding local flag-icons asset keyed by EH.",
+    "neutralityNote": "The icon is a gameplay display symbol for the Natural Earth entity and is not a sovereignty statement."
+  },
+  "twn": {
+    "flagKey": "tw",
+    "rationale": "Taiwan lacks a valid ISO alpha-2 value in the pinned Natural Earth row; flag-icons provides the TW asset.",
+    "neutralityNote": "The icon is a gameplay display symbol for the Natural Earth entity and is not a sovereignty statement."
+  },
+  "wsb": {
+    "fallbackIconPath": "/assets/icons/entity-dependency.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Akrotiri Sovereign Base Area.",
+    "rationale": "Use the documented local dependency fallback rather than automatically substituting a sovereign/parent flag."
+  },
+  "atc": {
+    "fallbackIconPath": "/assets/icons/entity-dependency.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Ashmore and Cartier Islands.",
+    "rationale": "Use the documented local dependency fallback rather than automatically substituting a sovereign/parent flag."
+  },
+  "ioa": {
+    "fallbackIconPath": "/assets/icons/entity-dependency.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Australian Indian Ocean Territories.",
+    "rationale": "Use the documented local dependency fallback rather than automatically substituting a sovereign/parent flag."
+  },
+  "kab": {
+    "fallbackIconPath": "/assets/icons/entity-special.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Baikonur.",
+    "rationale": "Use the documented local special-entity fallback rather than automatically substituting a sovereign/parent flag.",
+    "neutralityNote": "Baikonur is modeled as a lease/special entity in this dataset; the fallback is a gameplay icon, not a political statement."
+  },
+  "bjn": {
+    "fallbackIconPath": "/assets/icons/entity-disputed.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Bajo Nuevo Bank.",
+    "rationale": "Use the documented local disputed-entity fallback rather than inventing a flag or parent substitution.",
+    "neutralityNote": "The fallback icon indicates dataset status only and is not a sovereignty statement."
+  },
+  "brt": {
+    "fallbackIconPath": "/assets/icons/entity-disputed.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Bir Tawil.",
+    "rationale": "Use the documented local disputed-entity fallback rather than inventing a flag or parent substitution.",
+    "neutralityNote": "The fallback icon indicates dataset status only and is not a sovereignty statement."
+  },
+  "bri": {
+    "fallbackIconPath": "/assets/icons/entity-disputed.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Brazilian Island.",
+    "rationale": "Use the documented local disputed-entity fallback rather than inventing a flag or parent substitution.",
+    "neutralityNote": "The fallback icon indicates dataset status only and is not a sovereignty statement."
+  },
+  "clp": {
+    "fallbackIconPath": "/assets/icons/entity-dependency.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Clipperton Island.",
+    "rationale": "Use the documented local dependency fallback rather than automatically substituting a sovereign/parent flag."
+  },
+  "csi": {
+    "fallbackIconPath": "/assets/icons/entity-dependency.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Coral Sea Islands.",
+    "rationale": "Use the documented local dependency fallback rather than automatically substituting a sovereign/parent flag."
+  },
+  "esb": {
+    "fallbackIconPath": "/assets/icons/entity-dependency.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Dhekelia Cantonment.",
+    "rationale": "Use the documented local dependency fallback rather than automatically substituting a sovereign/parent flag."
+  },
+  "usg": {
+    "fallbackIconPath": "/assets/icons/entity-special.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Guantanamo Bay Naval Base.",
+    "rationale": "Use the documented local special-entity fallback rather than automatically substituting a sovereign/parent flag.",
+    "neutralityNote": "The fallback icon indicates lease/special status in the dataset and is not a sovereignty statement."
+  },
+  "scr": {
+    "fallbackIconPath": "/assets/icons/entity-disputed.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Scarborough Shoal.",
+    "rationale": "Use the documented local disputed-entity fallback rather than inventing a flag or parent substitution.",
+    "neutralityNote": "The fallback icon indicates dataset status only and is not a sovereignty statement."
+  },
+  "ser": {
+    "fallbackIconPath": "/assets/icons/entity-disputed.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Serranilla Bank.",
+    "rationale": "Use the documented local disputed-entity fallback rather than inventing a flag or parent substitution.",
+    "neutralityNote": "The fallback icon indicates dataset status only and is not a sovereignty statement."
+  },
+  "kas": {
+    "fallbackIconPath": "/assets/icons/entity-disputed.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Siachen Glacier.",
+    "rationale": "Use the documented local disputed-entity fallback rather than inventing a flag or parent substitution.",
+    "neutralityNote": "The fallback icon indicates dataset status only and is not a sovereignty statement."
+  },
+  "sol": {
+    "fallbackIconPath": "/assets/icons/entity-disputed.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Somaliland.",
+    "rationale": "Use the documented local disputed-entity fallback rather than inventing a flag or parent substitution.",
+    "neutralityNote": "The fallback icon indicates dataset status only and is not a sovereignty statement."
+  },
+  "spi": {
+    "fallbackIconPath": "/assets/icons/entity-disputed.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Southern Patagonian Ice Field.",
+    "rationale": "Use the documented local disputed-entity fallback rather than inventing a flag or parent substitution.",
+    "neutralityNote": "The fallback icon indicates dataset status only and is not a sovereignty statement."
+  },
+  "cyn": {
+    "fallbackIconPath": "/assets/icons/entity-disputed.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Turkish Republic of Northern Cyprus.",
+    "rationale": "Use the documented local disputed-entity fallback rather than inventing a flag or parent substitution.",
+    "neutralityNote": "The fallback icon indicates dataset status only and is not a sovereignty statement."
+  },
+  "cnm": {
+    "fallbackIconPath": "/assets/icons/entity-disputed.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for United Nations Buffer Zone in Cyprus.",
+    "rationale": "Use the documented local disputed-entity fallback rather than inventing a flag or parent substitution.",
+    "neutralityNote": "The fallback icon indicates dataset status only and is not a sovereignty statement."
+  },
+  "pga": {
+    "fallbackIconPath": "/assets/icons/entity-disputed.svg",
+    "fallbackReason": "No reliable entity-specific 4x3 SVG flag asset is present in flag-icons for Wake Island.",
+    "rationale": "Use the documented local disputed-entity fallback rather than inventing a flag or parent substitution.",
+    "neutralityNote": "The fallback icon indicates dataset status only and is not a sovereignty statement."
+  }
+}

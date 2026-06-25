@@ -1,0 +1,42 @@
+{
+  "isr": {
+    "category": "country",
+    "notes": "Natural Earth classifies Israel as disputed for boundary reasons. The app treats Israel as a country in the Countries pool while retaining the source classification note."
+  },
+  "ata": {
+    "category": "special",
+    "notes": "Antarctica is treaty-governed and claim-sensitive. It is visible and playable only in the All pool."
+  },
+  "psx": {
+    "fallbackOwnerId": "isr",
+    "notes": "Natural Earth source links Palestine to Israel through SOV_A3. This fallback is used only outside the All pool when the clicked disputed entity itself is not enabled."
+  },
+  "flk": {
+    "fallbackOwnerId": "gbr"
+  },
+  "gib": {
+    "fallbackOwnerId": "gbr"
+  },
+  "iot": {
+    "fallbackOwnerId": "gbr"
+  },
+  "sah": {
+    "fallbackParentId": "mar",
+    "notes": "Natural Earth notes Western Sahara as self-administered and claimed by Morocco. The fallback is a neutral metadata rule for non-All pools, not a sovereignty statement."
+  },
+  "sol": {
+    "fallbackParentId": "som"
+  },
+  "cyn": {
+    "fallbackParentId": "cyp"
+  },
+  "twn": {
+    "fallbackParentId": "chn"
+  },
+  "usg": {
+    "fallbackParentId": "cub"
+  },
+  "kab": {
+    "fallbackParentId": "kaz"
+  }
+}

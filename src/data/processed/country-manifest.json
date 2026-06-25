@@ -1,0 +1,41 @@
+{
+  "categoryId": "countries",
+  "source": {
+    "name": "Natural Earth Admin 0 – Countries",
+    "version": "5.1.1",
+    "scale": "1:10m",
+    "url": "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-0-countries/",
+    "snapshotUrl": "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.1/geojson/ne_10m_admin_0_countries.geojson",
+    "license": "Public domain",
+    "boundaryPerspective": "Natural Earth de facto boundaries",
+    "sha256": "239eec57ac17f100a11e2536cffc56752c318b50ae765b0918ff7aab4ce8f255"
+  },
+  "featureCount": 258,
+  "includedInMvpCount": 258,
+  "poolCounts": {
+    "countries": 194,
+    "countries_dependencies": 237,
+    "all": 258
+  },
+  "excludedFromMvp": [],
+  "generatedFiles": [
+    {
+      "path": "src/data/processed/countries.geojson",
+      "bytes": 11353526
+    },
+    {
+      "path": "src/data/processed/countries.json",
+      "bytes": 299249
+    },
+    {
+      "path": "src/data/processed/country-manifest.json",
+      "bytes": 1651
+    }
+  ],
+  "limitations": [
+    "The 1:10m scale materially improves Pacific, Caribbean, microstate, island, and dependency coverage compared with 1:110m, but it is still a generalized cartographic source.",
+    "The source uses de facto boundaries and includes dependencies, territories, disputed entities, leases, and Antarctica.",
+    "Representative points use Natural Earth label coordinates and local generated small-place click targets.",
+    "Flags are local static SVG assets from flag-icons 7.5.0 when reliable; documented category fallback icons are used only when no reliable entity-specific flag asset is available."
+  ]
+}

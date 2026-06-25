@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="Disputed entity icon">
+  <rect width="48" height="48" rx="12" fill="#fff3f0"/>
+  <path d="M14 33l8-19 6 12 6-5" fill="none" stroke="#b43a32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"/>
+  <circle cx="22" cy="14" r="3" fill="#b43a32"/>
+  <circle cx="34" cy="21" r="3" fill="#d88b50"/>
+</svg>
