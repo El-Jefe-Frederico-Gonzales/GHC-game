@@ -22,6 +22,7 @@ Verified repository and project identities:
   `https://github.com/El-Jefe-Frederico-Gonzales/GHC-game.git`
 - Preview verification status: pending for branch
   `chore/verify-vercel-preview`
+- Preview redeployment requested after confirming production branch is `main`.
 
 The transition is complete only after:
 
