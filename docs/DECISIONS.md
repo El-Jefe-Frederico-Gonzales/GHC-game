@@ -3,7 +3,7 @@
 ## ADR-001 — Local-first workflow before GitHub
 
 Date: 2026-06-23
-Status: provisional, to review after MVP v1 is stable
+Status: superseded by ADR-029 after 2026-07-01 activation
 
 Decision: Build and test the project locally in `~/Desktop/Geo app`. GitHub is not part of the active workflow yet.
 
@@ -19,14 +19,24 @@ Consequences: Handoff packets and documentation become more important because Gi
 ## ADR-029 — GitHub/Vercel transition as source-of-truth workflow
 
 Date: 2026-06-25
-Status: transition pending
+Status: active after 2026-07-01 activation
 
-Decision: Transition Geography App 3.0 from local-first ZIP handoffs to GitHub
-as source of truth with GitHub-connected Vercel deployments. GitHub is not
-authoritative at transition entry. Authority changes only after local
-validation, push without force, local/remote SHA verification, clean-clone
-validation, GitHub-connected Vercel preview verification, and
-GitHub-connected production verification all pass.
+Decision: Geography App 3.0 now uses GitHub `main` as source of truth with
+GitHub-connected Vercel deployments. Local folders are working copies.
+Routine ZIP handoffs have ceased and remain emergency fallback only.
+
+Activation record:
+
+- GitHub repository: `El-Jefe-Frederico-Gonzales/GHC-game` (public).
+- Vercel scope/project: `el-jefe-frederico-gonzales-projects/ghc-game`.
+- Vercel project ID: `prj_pNJrOnZ55DYYnSxLkSBHNg30PaTx`.
+- Preview PR #1 deployment: `dpl_6VSa5z1JmjfUZhHBJinGo5x6TnzF`, SHA
+  `9324cbeb0698b2586c74d48edc066df2954c0407`, target preview, Ready.
+- Production deployment after PR #1 merge:
+  `dpl_4LNyvxG15jeaFFUDqJeuqC15tyxm`, SHA
+  `39dd7cb8ab22f80976ad94aa927847fa9f7f8426`, target production, Ready.
+- GitHub Actions CI passed and clean GitHub clone validation passed.
+- Branch protection/ruleset is active.
 
 Repository and history decisions:
 
@@ -45,8 +55,7 @@ Repository visibility and license:
 
 - `LICENSE` is already a valid MIT license for the application code and is
   preserved.
-- The repository should remain private unless the user explicitly approves
-  public visibility and confirms all asset/data redistribution decisions.
+- The repository is public after the user-approved GitHub transition.
 - Third-party data/assets retain their own license/provenance records in
   `docs/DATA_ASSET_PROVENANCE.md` and `THIRD_PARTY_NOTICES.md`.
 
@@ -67,26 +76,24 @@ Deployment decisions:
   catch-all SPA rewrite. Add one only after a reviewed router change requires
   deep-path reload support.
 - GitHub Actions CI validates the repository but does not deploy to Vercel.
-- Branch protection/ruleset should be added after the first successful CI run:
-  pull request required, CI required, conversations resolved, force pushes
-  blocked, branch deletion restricted, linear history required, squash merge
-  enabled, zero approvals for true single-maintainer operation or one approval
-  when an independent reviewer exists, and no broad bypass.
+- Branch protection/ruleset is active: pull request required, CI required,
+  conversations resolved, force pushes blocked, branch deletion blocked,
+  linear history required, squash merge enabled, merge commits/rebase disabled,
+  zero approvals for the single-maintainer repository, and no broad bypass.
 
 Emergency ZIP policy:
 
-- Before activation, ZIP handoffs remain available for local ChatGPT/Codex
-  crossover.
-- After GitHub/Vercel activation, routine ZIP creation ceases. ZIP packets are
-  emergency fallback only when GitHub access is unavailable or a reviewer
-  explicitly requests a local packet.
+- Routine ZIP creation has ceased. ZIP packets are emergency fallback only
+  when GitHub access is unavailable or a reviewer explicitly requests a local
+  packet.
 
 Consequences:
 
-- `docs/PROJECT_CONTEXT.md` remains `TRANSITION_PENDING` until every activation
-  gate is verified.
-- No Vercel production transition is complete until production smoke tests pass
-  and the deployed SHA matches GitHub `main`.
+- `docs/PROJECT_CONTEXT.md` records
+  `ACTIVE — GITHUB MAIN AUTHORITATIVE`.
+- Vercel production transition is complete only when production smoke tests
+  pass and the deployed SHA matches GitHub `main`; that gate passed for the
+  activation deployment recorded above.
 
 ## ADR-024 — Shared mode engine with gated representative rollout
 
@@ -504,11 +511,11 @@ Reason: The current app is a static client with local GeoJSON and no backend or
 secrets. A direct CLI flow provides preview inspection and rollback controls
 without introducing GitHub, CI, environment syncing, or floating CLI behavior.
 
-Consequences: The local folder is linked to
-`el-jefe-frederico-gonzales-projects/geography-app`. Hosted SPA routing, MIME,
-caching, headers, logs, and gameplay still must pass preview verification before
-production can be considered. No token, environment file, analytics product,
-external map service, or GitHub workflow is introduced.
+Consequences: This ADR is historical and superseded by ADR-029 for the active
+GitHub-connected Vercel workflow. Hosted SPA routing, MIME, caching, headers,
+logs, and gameplay still must pass preview verification before production can
+be considered. No token, environment file, analytics product, external map
+service, or GitHub workflow was introduced by the historical direct-CLI path.
 
 Implementation correction: Vercel CLI `54.15.1` created a production-target
 deployment when the authorized command used bare `deploy --logs` without
