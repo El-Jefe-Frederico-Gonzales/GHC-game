@@ -64,6 +64,7 @@ async function openSetup(page: Page, { clearSavedGame = true } = {}) {
   await expect(page.getByTestId('series-size')).toHaveValue('all');
   await expect(page.getByTestId('series-size')).toContainText('All eligible (194)');
   await expect(page.getByTestId('eligible-question-count')).toContainText('194 eligible questions');
+  await expect(page.getByRole('checkbox', { name: 'Show centroid markers' })).toBeChecked();
 }
 
 async function startNumberGame(page: Page, size = '10') {
@@ -75,7 +76,8 @@ async function startNumberGame(page: Page, size = '10') {
 }
 
 async function expectAccessibleCorrectFeedback(page: Page) {
-  await expect(page.getByTestId('feedback-panel')).toHaveCount(0);
+  await expect(page.getByTestId('feedback-panel')).toContainText('Correct');
+  await expect(page.getByTestId('feedback-panel')).toHaveClass(/game-bar__feedback--correct/);
   await expect(page.getByTestId('accessible-feedback')).toContainText('Correct');
 }
 
@@ -124,6 +126,8 @@ test('selects, validates, and advances manually while preserving map feedback', 
   const map = await startNumberGame(page);
   const geoJsonRequestsAfterMapReady = geoJsonRequests.length;
   await expect(page.getByTestId('prompt-label')).toHaveText('Find this country or territory');
+  await expect(page.getByTestId('action-status')).toHaveText('Click the country on the map');
+  await expect(page.getByText('Select a location')).toHaveCount(0);
   await expect(page.getByTestId('target-icon')).toBeVisible();
   await expect(page.getByTestId('target-icon')).toHaveAttribute('alt', '');
   await expect(page.getByTestId('target-icon')).toHaveAttribute('aria-hidden', 'true');
@@ -157,6 +161,7 @@ test('selects, validates, and advances manually while preserving map feedback', 
   expect(secondTarget).toBeTruthy();
   expect(secondTarget).not.toBe(firstTarget);
   await expect(page.locator('.map-selection-marker')).toHaveCount(0);
+  await expect(map).toHaveAttribute('data-world-copies', 'true');
 
   const hoverPoint = await projectedTargetPoint(map);
   await page.mouse.move(hoverPoint.x, hoverPoint.y);
@@ -193,6 +198,7 @@ test('selects, validates, and advances manually while preserving map feedback', 
   await expect(page.getByTestId('feedback-panel')).toContainText('Incorrect');
   await expect(page.getByTestId('feedback-panel')).not.toContainText(`Correct answer: ${secondTarget}`);
   await expect(page.locator('.map-selection-label')).toContainText('km away');
+  await expect(map).toHaveAttribute('data-world-copies', 'false');
   await expect(map).toHaveAttribute('data-highlighted-target-id', /.+/);
   await expect(map).toHaveAttribute('data-correct-target-visible', 'true');
   await expect(map).toHaveAttribute('data-correct-target-label-visible', 'true');
@@ -203,6 +209,7 @@ test('selects, validates, and advances manually while preserving map feedback', 
   await expect(page.getByTestId('country-prompt')).not.toHaveText(secondTarget ?? '');
   await expect(map).not.toHaveAttribute('data-highlighted-target-id');
   await expect(map).not.toHaveAttribute('data-connector-visible');
+  await expect(map).toHaveAttribute('data-world-copies', 'true');
   await expect(map.locator('canvas')).toHaveCount(1);
   expect(geoJsonRequestsAfterMapReady).toBeGreaterThan(0);
   expect(geoJsonRequests).toHaveLength(geoJsonRequestsAfterMapReady);
@@ -273,6 +280,21 @@ test('uses an optional local relief underlay without intercepting gameplay click
   await expectAccessibleCorrectFeedback(page);
 });
 
+test('can hide centroid markers without disabling point hit targets', async ({ page }) => {
+  await openSetup(page);
+  await page.getByRole('checkbox', { name: 'Show centroid markers' }).uncheck();
+  await page.getByTestId('series-size').selectOption('10');
+  await page.getByRole('button', { name: 'Start game' }).click();
+  const map = await waitForMap(page);
+  await expect(map).toHaveAttribute('data-representative-points-visible', 'false');
+  await expect(map).toHaveAttribute('data-click-layers', 'small-place-point,country-fill');
+
+  const targetPoint = await projectedTargetPoint(map);
+  await page.mouse.click(targetPoint.x, targetPoint.y);
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await expectCommittedFeedback(page);
+});
+
 test('supports a flat-map relief fallback and reduced mobile opacity', async ({ page }) => {
   await page.addInitScript(() => {
     const browserWindow = globalThis as unknown as {
@@ -305,8 +327,9 @@ test('supports representative text and visual-choice modes without map-answer lo
   await page.getByTestId('question-mode').selectOption('entity_name_to_capital_text');
   await page.getByTestId('series-size').selectOption('10');
   await page.getByRole('button', { name: 'Start game' }).click();
-  await waitForMap(page);
+  const capitalMap = await waitForMap(page);
   await expect(page.getByTestId('prompt-label')).toHaveText('Name the capital');
+  await expect(capitalMap).toHaveAttribute('data-focused-target-id', /.+/);
   await page.getByTestId('text-answer').fill('not a capital');
   await page.getByRole('button', { name: 'Check answer' }).click();
   await expect(page.getByTestId('feedback-panel')).toContainText('Incorrect');
@@ -442,9 +465,7 @@ test('enforces time and sudden-death endings without a separate mistake-limit co
   await page.getByRole('button', { name: 'Check answer' }).click();
   await expect(page.getByTestId('country-prompt')).toContainText('Sudden death ended');
   await expect(page.getByTestId('game-summary')).toBeVisible();
-  await expect(page.getByTestId('feedback-panel')).not.toContainText(
-    `Correct answer: ${suddenDeathTarget}`,
-  );
+  await expect(page.getByText(`Correct answer: ${suddenDeathTarget}`)).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Settings' }).click();
   await expect(page.getByTestId('error-limit')).toHaveCount(0);
@@ -465,7 +486,19 @@ test('uses floating desktop and mobile overlays with guarded exit', async ({ pag
   await expect(page.getByTestId('session-hud')).toBeVisible();
   await expect(page.getByTestId('game-bar')).toBeVisible();
   await expect(page.getByTestId('prompt-label')).toHaveText('Find this country or territory');
+  await expect(page.getByTestId('session-hud')).not.toContainText(/Training|Fixed series|Time Attack|Sudden Death|Name → Map/i);
   await expect(page.getByRole('button', { name: 'Exit game' })).toBeVisible();
+  await expect(page.getByTestId('elapsed-time')).toBeVisible();
+  await expect(page.getByTestId('round-progress')).toBeVisible();
+  await expect(page.getByTestId('score')).toBeVisible();
+  await expect(page.getByTestId('streak')).toBeVisible();
+  await expect(page.getByTestId('errors')).toBeVisible();
+  const promptBox = await page.locator('.question-cue').boundingBox();
+  const actionBox = await page.getByTestId('game-bar').boundingBox();
+  const viewport = page.viewportSize();
+  expect(promptBox?.y).toBeGreaterThan(520);
+  expect(actionBox?.x).toBeGreaterThan(760);
+  expect(viewport ? Math.abs(((promptBox?.x ?? 0) + (promptBox?.width ?? 0) / 2) - viewport.width / 2) : 0).toBeLessThan(90);
 
   await page.getByRole('button', { name: 'Exit game' }).click();
   await expect(page.getByTestId('game-setup')).toBeVisible();
@@ -506,7 +539,7 @@ test('uses floating desktop and mobile overlays with guarded exit', async ({ pag
   const hudBox = await page.getByTestId('session-hud').boundingBox();
   const dockBox = await page.getByTestId('game-bar').boundingBox();
   expect(hudBox?.width).toBeLessThanOrEqual(390);
-  expect(dockBox?.width).toBeGreaterThan(330);
+  expect(dockBox?.x).toBeGreaterThan(220);
   await expect(page.getByRole('button', { name: 'Exit game' })).toBeVisible();
 });
 

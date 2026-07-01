@@ -573,6 +573,50 @@ select:focus-visible,
   }
 }
 
+@keyframes question-card-correct {
+  0% {
+    border-color: rgb(47 186 106 / 22%);
+    box-shadow: 0 0.9rem 2rem rgb(27 63 51 / 15%);
+    background: rgb(255 255 249 / 94%);
+  }
+
+  30% {
+    border-color: rgb(47 186 106 / 62%);
+    box-shadow:
+      0 0.9rem 2rem rgb(27 63 51 / 15%),
+      0 0 0 6px rgb(47 186 106 / 18%);
+    background: rgb(220 246 226 / 96%);
+  }
+
+  100% {
+    border-color: rgb(24 49 41 / 12%);
+    box-shadow: 0 0.9rem 2rem rgb(27 63 51 / 15%);
+    background: rgb(255 255 249 / 94%);
+  }
+}
+
+@keyframes question-card-wrong {
+  0% {
+    border-color: rgb(224 0 22 / 20%);
+    box-shadow: 0 0.9rem 2rem rgb(27 63 51 / 15%);
+    background: rgb(255 255 249 / 94%);
+  }
+
+  30% {
+    border-color: rgb(224 0 22 / 62%);
+    box-shadow:
+      0 0.9rem 2rem rgb(27 63 51 / 15%),
+      0 0 0 6px rgb(224 0 22 / 16%);
+    background: rgb(255 225 225 / 97%);
+  }
+
+  100% {
+    border-color: rgb(24 49 41 / 12%);
+    box-shadow: 0 0.9rem 2rem rgb(27 63 51 / 15%);
+    background: rgb(255 255 249 / 94%);
+  }
+}
+
 @media (max-width: 1050px) {
   .game-bar {
     grid-template-columns: minmax(180px, 1fr) minmax(260px, 1.4fr) auto;
@@ -677,18 +721,21 @@ select:focus-visible,
 .session-hud {
   position: absolute;
   z-index: 5;
-  top: calc(env(safe-area-inset-top, 0px) + clamp(0.55rem, 1.5vw, 1rem));
-  left: calc(env(safe-area-inset-left, 0px) + clamp(0.55rem, 1.5vw, 1rem));
-  right: calc(env(safe-area-inset-right, 0px) + clamp(0.55rem, 1.5vw, 1rem));
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.42rem;
+  inset: 0;
   pointer-events: none;
 }
 
 .session-hud > * {
   pointer-events: auto;
+}
+
+.session-left-stack {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + clamp(0.55rem, 1.5vw, 1rem));
+  left: calc(env(safe-area-inset-left, 0px) + clamp(0.55rem, 1.5vw, 1rem));
+  display: grid;
+  gap: 0.45rem;
+  justify-items: start;
 }
 
 .session-exit {
@@ -714,12 +761,13 @@ select:focus-visible,
   line-height: 1;
 }
 
-.session-pill {
-  display: inline-grid;
+.game-timer-card,
+.game-stat-card {
+  display: grid;
   min-height: 44px;
   align-content: center;
-  gap: 0.02rem;
-  padding: 0.38rem 0.62rem;
+  gap: 0.04rem;
+  padding: 0.42rem 0.62rem;
   border: 1px solid rgb(24 49 41 / 10%);
   border-radius: 0.8rem;
   color: #17332a;
@@ -728,7 +776,28 @@ select:focus-visible,
   backdrop-filter: blur(14px);
 }
 
-.session-pill small {
+.session-left-stack .game-timer-card {
+  position: static;
+}
+
+.game-timer-card {
+  min-width: 6.1rem;
+}
+
+.game-stat-stack {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + clamp(0.55rem, 1.5vw, 1rem));
+  right: calc(env(safe-area-inset-right, 0px) + clamp(0.55rem, 1.5vw, 1rem));
+  display: grid;
+  gap: 0.42rem;
+}
+
+.game-stat-card {
+  min-width: 5.8rem;
+}
+
+.game-timer-card small,
+.game-stat-card small {
   color: #6a7f78;
   font-size: 0.58rem;
   font-weight: 850;
@@ -737,22 +806,13 @@ select:focus-visible,
   text-transform: uppercase;
 }
 
-.session-pill strong {
+.game-timer-card strong,
+.game-stat-card strong {
   font-size: 0.88rem;
   line-height: 1.1;
 }
 
-.session-pill--badge {
-  display: inline-flex;
-  align-items: center;
-  color: #245f46;
-  font-size: 0.76rem;
-  font-weight: 850;
-  letter-spacing: 0.01em;
-  text-transform: none;
-}
-
-.session-pill--timer span {
+.game-timer-card span {
   color: #8a473f;
   font-size: 0.62rem;
   font-weight: 800;
@@ -761,13 +821,14 @@ select:focus-visible,
 .question-cue {
   position: absolute;
   z-index: 4;
-  top: calc(env(safe-area-inset-top, 0px) + clamp(4.6rem, 9vw, 5.7rem));
+  top: auto;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(0.7rem, 1.8vw, 1.15rem));
   left: 50%;
   display: grid;
-  width: min(92vw, 34rem);
+  width: min(46vw, 35rem);
   gap: 0.28rem;
   justify-items: center;
-  padding: 0.58rem 0.8rem;
+  padding: 0.62rem 0.95rem;
   border: 1px solid rgb(24 49 41 / 12%);
   border-radius: 1rem;
   background: rgb(255 255 249 / 94%);
@@ -775,6 +836,20 @@ select:focus-visible,
   text-align: center;
   transform: translateX(-50%);
   backdrop-filter: blur(16px);
+}
+
+.question-cue--correct {
+  animation: question-card-correct 760ms ease-out;
+}
+
+.question-cue--wrong {
+  animation: question-card-wrong 760ms ease-out;
+}
+
+.question-cue--complete {
+  top: calc(env(safe-area-inset-top, 0px) + clamp(4.6rem, 9vw, 5.7rem));
+  bottom: auto;
+  width: min(92vw, 34rem);
 }
 
 .question-cue .game-bar__target {
@@ -787,25 +862,49 @@ select:focus-visible,
   text-overflow: unset;
 }
 
+.question-cue__hint {
+  color: #5d756d;
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+.question-cue .text-answer-form {
+  display: grid;
+  width: min(100%, 22rem);
+  min-width: 0;
+  gap: 0.35rem;
+  justify-items: center;
+}
+
+.question-cue .text-answer-form input {
+  width: min(100%, 18rem);
+}
+
+.question-cue .flag-choice-grid {
+  margin-top: 0.18rem;
+}
+
 .game-bar {
-  right: auto;
+  right: calc(env(safe-area-inset-right, 0px) + clamp(0.65rem, 1.7vw, 1rem));
   bottom: calc(env(safe-area-inset-bottom, 0px) + clamp(0.65rem, 1.7vw, 1rem));
-  left: 50%;
+  left: auto;
   display: inline-flex;
   width: auto;
-  max-width: min(92vw, 42rem);
+  max-width: min(92vw, 24rem);
   min-height: 0;
   align-items: center;
   justify-content: center;
   gap: 0.55rem;
   padding: 0.5rem;
   border-radius: 999px;
-  transform: translateX(-50%);
+  transform: none;
 }
 
 .game-bar__answer {
   display: flex;
   align-items: center;
+  min-width: 5.9rem;
+  justify-content: flex-end;
 }
 
 .game-bar__actions {
@@ -894,6 +993,12 @@ select:focus-visible,
   font-weight: 800;
 }
 
+.game-bar__feedback-spacer {
+  display: inline-block;
+  width: 5.9rem;
+  height: 1px;
+}
+
 .game-summary {
   max-width: min(68vw, 36rem);
 }
@@ -968,7 +1073,7 @@ select:focus-visible,
 
 .maplibregl-ctrl-bottom-left,
 .maplibregl-ctrl-bottom-right {
-  bottom: calc(env(safe-area-inset-bottom, 0px) + 4.8rem) !important;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 6.2rem) !important;
 }
 
 .dialog-backdrop {
@@ -1018,13 +1123,33 @@ select:focus-visible,
 
 @media (max-width: 640px) {
   .session-hud {
-    display: grid;
-    grid-template-columns: 44px repeat(3, minmax(0, 1fr));
-    align-items: stretch;
+    pointer-events: none;
+  }
+
+  .session-left-stack {
     gap: 0.35rem;
   }
 
+  .game-timer-card,
+  .game-stat-card {
+    min-height: 40px;
+    padding: 0.34rem 0.48rem;
+  }
+
+  .game-timer-card {
+    min-width: 5.25rem;
+  }
+
+  .game-stat-stack {
+    gap: 0.32rem;
+  }
+
+  .game-stat-card {
+    min-width: 4.8rem;
+  }
+
   .session-exit {
+    width: 44px;
     padding: 0;
   }
 
@@ -1039,19 +1164,16 @@ select:focus-visible,
     border: 0;
   }
 
-  .session-pill {
-    min-width: 0;
-    padding-inline: 0.45rem;
-  }
-
-  .session-pill--timer {
-    grid-column: 2 / -1;
-  }
-
   .question-cue {
-    top: calc(env(safe-area-inset-top, 0px) + 6.7rem);
+    top: auto;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 4.7rem);
     width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px) - 1rem);
     padding: 0.52rem 0.62rem;
+  }
+
+  .question-cue--complete {
+    top: calc(env(safe-area-inset-top, 0px) + 6.7rem);
+    bottom: auto;
   }
 
   .question-cue .game-bar__target {
@@ -1070,11 +1192,11 @@ select:focus-visible,
 
   .game-bar {
     right: calc(env(safe-area-inset-right, 0px) + 0.5rem);
-    left: calc(env(safe-area-inset-left, 0px) + 0.5rem);
+    left: auto;
     width: auto;
     max-width: none;
-    justify-content: space-between;
-    border-radius: 1rem;
+    justify-content: flex-end;
+    border-radius: 999px;
     transform: none;
   }
 

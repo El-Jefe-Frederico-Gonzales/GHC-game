@@ -1,8 +1,6 @@
 import type { RefObject } from 'react';
 
 import type { GameState } from '../features/game/gameState';
-import { getGameModeDefinition } from '../features/game/modeRegistry';
-import { getSessionPolicyDefinition } from '../features/game/sessionPolicies';
 import { formatDuration } from '../lib/time/formatDuration';
 
 interface GameOverlayProps {
@@ -24,44 +22,51 @@ export function GameOverlay({
   const progress = gameState.totalRounds > 0
     ? `${activeRound} / ${gameState.totalRounds}`
     : 'Unlimited';
-  const sessionBadge = getSessionPolicyDefinition(gameState.config.policyId).label;
-  const modeLabel = getGameModeDefinition(gameState.config.modeId).shortLabel;
 
   return (
     <aside className="session-hud" aria-label="Game session status" data-testid="session-hud">
-      <button
-        ref={exitButtonRef}
-        className="session-exit"
-        type="button"
-        aria-label="Exit game"
-        onClick={onExit}
-      >
-        <span aria-hidden="true">×</span>
-        <span className="session-exit__text">Exit</span>
-      </button>
-      <span className="session-pill session-pill--badge" data-testid="session-badge">
-        {sessionBadge}
-        <small>{modeLabel}</small>
-      </span>
-      <span className="session-pill">
-        <small>Question</small>
-        <strong data-testid="round-progress">{progress}</strong>
-      </span>
-      {gameState.config.scored && gameState.config.scoreVisibility === 'live' ? (
-        <span className="session-pill">
-          <small>Score</small>
-          <strong data-testid="score">{gameState.score.toLocaleString('en-US')}</strong>
-        </span>
-      ) : null}
-      {gameState.config.timed ? (
-        <span className="session-pill session-pill--timer">
-          <small>Time</small>
+      <div className="session-left-stack">
+        <span className="game-timer-card" data-testid="session-timer">
+          <small>{gameState.config.timed ? 'Time' : 'Timer'}</small>
           <strong data-testid="elapsed-time">{formatDuration(elapsedSeconds)}</strong>
           {remainingSeconds !== null ? (
             <span data-testid="time-remaining">Left {formatDuration(remainingSeconds)}</span>
           ) : null}
         </span>
-      ) : null}
+        <button
+          ref={exitButtonRef}
+          className="session-exit"
+          type="button"
+          aria-label="Exit game"
+          onClick={onExit}
+        >
+          <span aria-hidden="true">×</span>
+          <span className="session-exit__text">Exit</span>
+        </button>
+      </div>
+
+      <div className="game-stat-stack" aria-label="Game metrics">
+        <span className="game-stat-card">
+          <small>Question</small>
+          <strong data-testid="round-progress">{progress}</strong>
+        </span>
+        <span className="game-stat-card">
+          <small>Score</small>
+          <strong data-testid="score">
+            {gameState.config.scored && gameState.config.scoreVisibility === 'live'
+              ? gameState.score.toLocaleString('en-US')
+              : '—'}
+          </strong>
+        </span>
+        <span className="game-stat-card">
+          <small>Streak</small>
+          <strong data-testid="streak">{gameState.streak.toLocaleString('en-US')}</strong>
+        </span>
+        <span className="game-stat-card">
+          <small>Errors</small>
+          <strong data-testid="errors">{gameState.errors.toLocaleString('en-US')}</strong>
+        </span>
+      </div>
     </aside>
   );
 }

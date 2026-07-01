@@ -46,6 +46,8 @@ const LOCAL_STYLE: StyleSpecification = {
 interface CountryMapProps {
   dataset: CountryDataset;
   targetId?: string;
+  focusTargetId?: string;
+  focusKey?: string;
   targetPoint?: LonLat;
   feedbackTargetPoint?: LonLat;
   correctTargetName?: string;
@@ -54,6 +56,7 @@ interface CountryMapProps {
   selectedPoint?: LonLat;
   feedbackTone?: 'correct' | 'wrong';
   showCorrectAfterMistake?: boolean;
+  showRepresentativePoints?: boolean;
   onCountryClick: (input: MapAnswerInput) => void;
 }
 
@@ -66,6 +69,80 @@ interface HighlightState {
 
 function filterForCountry(countryId?: string): FilterSpecification {
   return countryId ? ['==', ['get', 'id'], countryId] : EMPTY_FILTER;
+}
+
+function nearestLongitude(lon: number, referenceLon: number): number {
+  let candidate = lon;
+  while (candidate - referenceLon > 180) {
+    candidate -= 360;
+  }
+  while (candidate - referenceLon < -180) {
+    candidate += 360;
+  }
+  return candidate;
+}
+
+function extendBoundsWithCoordinate(
+  bounds: maplibregl.LngLatBounds,
+  coordinate: readonly number[],
+  referenceLon: number,
+): void {
+  bounds.extend([
+    nearestLongitude(coordinate[0] ?? 0, referenceLon),
+    coordinate[1] ?? 0,
+  ]);
+}
+
+function extendBoundsWithGeometry(
+  bounds: maplibregl.LngLatBounds,
+  geometry: CountryDataset['geometry']['features'][number]['geometry'],
+  referenceLon: number,
+): void {
+  if (geometry.type === 'Polygon') {
+    for (const ring of geometry.coordinates) {
+      for (const coordinate of ring) {
+        extendBoundsWithCoordinate(bounds, coordinate, referenceLon);
+      }
+    }
+    return;
+  }
+
+  for (const polygon of geometry.coordinates) {
+    for (const ring of polygon) {
+      for (const coordinate of ring) {
+        extendBoundsWithCoordinate(bounds, coordinate, referenceLon);
+      }
+    }
+  }
+}
+
+function boundsForCountry(
+  dataset: CountryDataset,
+  countryId: string | undefined,
+  referenceLon: number,
+): maplibregl.LngLatBounds | null {
+  if (!countryId) {
+    return null;
+  }
+  const feature = dataset.geometryById.get(countryId);
+  if (!feature) {
+    return null;
+  }
+
+  const bounds = new maplibregl.LngLatBounds();
+  extendBoundsWithGeometry(bounds, feature.geometry, referenceLon);
+  return bounds.isEmpty() ? null : bounds;
+}
+
+function mergeBounds(
+  target: maplibregl.LngLatBounds,
+  source: maplibregl.LngLatBounds | null,
+): void {
+  if (!source) {
+    return;
+  }
+  target.extend(source.getSouthWest());
+  target.extend(source.getNorthEast());
 }
 
 function createSmallPlacePoints(dataset: CountryDataset): FeatureCollection<Point> {
@@ -286,6 +363,8 @@ function setConnector(
 export function CountryMap({
   dataset,
   targetId,
+  focusTargetId,
+  focusKey,
   targetPoint,
   feedbackTargetPoint,
   correctTargetName,
@@ -294,6 +373,7 @@ export function CountryMap({
   selectedPoint,
   feedbackTone,
   showCorrectAfterMistake = false,
+  showRepresentativePoints = true,
   onCountryClick,
 }: CountryMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -303,6 +383,8 @@ export function CountryMap({
   const onCountryClickRef = useRef(onCountryClick);
   const highlightRef = useRef<HighlightState>({ showCorrectAfterMistake: false });
   const targetPointRef = useRef<LonLat | undefined>(undefined);
+  const focusTargetIdRef = useRef<string | undefined>(focusTargetId);
+  const showRepresentativePointsRef = useRef(showRepresentativePoints);
   const smallPlacePoints = useMemo(() => createSmallPlacePoints(dataset), [dataset]);
 
   useEffect(() => {
@@ -331,6 +413,58 @@ export function CountryMap({
   }, [targetPoint]);
 
   useEffect(() => {
+    focusTargetIdRef.current = focusTargetId;
+  }, [focusTargetId]);
+
+  useEffect(() => {
+    showRepresentativePointsRef.current = showRepresentativePoints;
+    const map = mapRef.current;
+    const container = containerRef.current;
+    if (!map || !container || !map.getLayer(SMALL_PLACE_LAYER_ID)) {
+      return;
+    }
+
+    map.setPaintProperty(
+      SMALL_PLACE_LAYER_ID,
+      'circle-opacity',
+      showRepresentativePoints
+        ? ['interpolate', ['linear'], ['zoom'], 1, 0.58, 5, 0.88]
+        : 0,
+    );
+    map.setPaintProperty(
+      SMALL_PLACE_LAYER_ID,
+      'circle-stroke-opacity',
+      showRepresentativePoints ? 1 : 0,
+    );
+    container.dataset.representativePointsVisible = String(showRepresentativePoints);
+  }, [showRepresentativePoints]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    const container = containerRef.current;
+    if (!map || !container || !focusTargetId || !map.loaded()) {
+      return;
+    }
+
+    const bounds = boundsForCountry(dataset, focusTargetId, map.getCenter().lng);
+    if (!bounds) {
+      return;
+    }
+
+    map.fitBounds(bounds, {
+      padding: {
+        top: 150,
+        right: 180,
+        bottom: 260,
+        left: 180,
+      },
+      duration: 650,
+      maxZoom: 3.25,
+    });
+    container.dataset.focusedTargetId = focusTargetId;
+  }, [dataset, focusKey, focusTargetId]);
+
+  useEffect(() => {
     const map = mapRef.current;
     const container = containerRef.current;
     if (!map || !container) {
@@ -340,6 +474,8 @@ export function CountryMap({
     markerRef.current?.remove();
     markerRef.current = null;
     if (!selectedPoint) {
+      map.setRenderWorldCopies(true);
+      container.dataset.worldCopies = 'true';
       delete container.dataset.selectedLon;
       delete container.dataset.selectedLat;
       delete container.dataset.selectionLabel;
@@ -373,23 +509,46 @@ export function CountryMap({
     if (
       feedbackTone === 'wrong' &&
       showCorrectAfterMistake &&
-      feedbackTargetPoint &&
-      selectedPointLabel
+      feedbackTargetPoint
     ) {
       setConnector(map, container, selectedPoint, feedbackTargetPoint);
-      const nearestTargetLongitude = feedbackTargetPoint.lon
-        + 360 * Math.round((selectedPoint.lon - feedbackTargetPoint.lon) / 360);
-      map.fitBounds(
-        [
-          [selectedPoint.lon, selectedPoint.lat],
-          [nearestTargetLongitude, feedbackTargetPoint.lat],
-        ],
-        { padding: 110, duration: 350, maxZoom: 4.2 },
+      const feedbackBounds = new maplibregl.LngLatBounds(
+        [selectedPoint.lon, selectedPoint.lat],
+        [selectedPoint.lon, selectedPoint.lat],
       );
+      mergeBounds(feedbackBounds, boundsForCountry(dataset, selectedCountryId, selectedPoint.lon));
+      mergeBounds(feedbackBounds, boundsForCountry(dataset, targetId, selectedPoint.lon));
+      feedbackBounds.extend([
+        nearestLongitude(feedbackTargetPoint.lon, selectedPoint.lon),
+        feedbackTargetPoint.lat,
+      ]);
+      map.setRenderWorldCopies(false);
+      container.dataset.worldCopies = 'false';
+      map.fitBounds(feedbackBounds, {
+        padding: {
+          top: 170,
+          right: 170,
+          bottom: 250,
+          left: 170,
+        },
+        duration: 520,
+        maxZoom: 4.1,
+      });
     } else {
+      map.setRenderWorldCopies(true);
+      container.dataset.worldCopies = 'true';
       clearConnector(map, container);
     }
-  }, [feedbackTargetPoint, feedbackTone, selectedPoint, selectedPointLabel, showCorrectAfterMistake]);
+  }, [
+    dataset,
+    feedbackTargetPoint,
+    feedbackTone,
+    selectedCountryId,
+    selectedPoint,
+    selectedPointLabel,
+    showCorrectAfterMistake,
+    targetId,
+  ]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -523,7 +682,10 @@ export function CountryMap({
           ],
           'circle-stroke-color': '#fffdf5',
           'circle-stroke-width': 1.5,
-          'circle-opacity': ['interpolate', ['linear'], ['zoom'], 1, 0.58, 5, 0.88],
+          'circle-stroke-opacity': showRepresentativePointsRef.current ? 1 : 0,
+          'circle-opacity': showRepresentativePointsRef.current
+            ? ['interpolate', ['linear'], ['zoom'], 1, 0.58, 5, 0.88]
+            : 0,
         },
       });
       map.addLayer({
@@ -570,6 +732,24 @@ export function CountryMap({
       clearConnector(map, container);
       container.dataset.mapReady = 'true';
       container.dataset.representativePointTargets = String(smallPlacePoints.features.length);
+      container.dataset.representativePointsVisible = String(showRepresentativePointsRef.current);
+
+      if (focusTargetIdRef.current) {
+        const bounds = boundsForCountry(dataset, focusTargetIdRef.current, map.getCenter().lng);
+        if (bounds) {
+          map.fitBounds(bounds, {
+            padding: {
+              top: 150,
+              right: 180,
+              bottom: 260,
+              left: 180,
+            },
+            duration: 650,
+            maxZoom: 3.25,
+          });
+          container.dataset.focusedTargetId = focusTargetIdRef.current;
+        }
+      }
 
       const showPointer = () => {
         map.getCanvas().style.cursor = 'pointer';

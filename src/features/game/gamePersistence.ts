@@ -93,6 +93,7 @@ export function saveSetupPreferences(
     autoSubmit: draft.autoSubmit,
     autoAdvance: draft.autoAdvance,
     includeAntarctica: draft.includeAntarctica,
+    showRepresentativePoints: draft.showRepresentativePoints,
     textValidationPolicy: draft.textValidationPolicy,
     scoreVisibility: draft.scoreVisibility,
   };

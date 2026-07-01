@@ -261,12 +261,25 @@ export function App() {
   }, [currentTarget, gameState.lastAnswer]);
   const remainingSeconds = remainingGameSeconds(gameState, clockNow);
   const elapsedSeconds = elapsedGameSeconds(gameState, clockNow);
-  const selectedPointLabel = gameState.lastAnswer
-    && !gameState.lastAnswer.isCorrect
-    && typeof gameState.lastAnswer.distanceKm === 'number'
-    && shouldRevealCorrectAfterMistake(gameState)
-    ? `${formatDistanceKm(gameState.lastAnswer.distanceKm)} away`
-    : undefined;
+  const selectedPointLabel = (() => {
+    if (
+      !gameState.lastAnswer ||
+      gameState.lastAnswer.isCorrect ||
+      typeof gameState.lastAnswer.distanceKm !== 'number' ||
+      !shouldRevealCorrectAfterMistake(gameState)
+    ) {
+      return undefined;
+    }
+
+    const distanceLabel = `${formatDistanceKm(gameState.lastAnswer.distanceKm)} away`;
+    const clickedCountry = gameState.lastAnswer.clickedCountryId && dataset
+      ? dataset.recordsById.get(gameState.lastAnswer.clickedCountryId)
+      : undefined;
+
+    return clickedCountry
+      ? `${clickedCountry.displayName} · ${distanceLabel}`
+      : distanceLabel;
+  })();
   const showCorrectAfterMistake = shouldRevealCorrectAfterMistake(gameState);
 
   const startGame = useCallback(
@@ -601,6 +614,10 @@ export function App() {
             targetId={gameState.currentRound?.answerKind === 'map-selection'
               ? currentTarget?.id
               : undefined}
+            focusTargetId={gameState.currentRound?.answerKind === 'text-input'
+              ? currentTarget?.id
+              : undefined}
+            focusKey={gameState.currentRound?.id}
             targetPoint={currentTarget?.representativePoint}
             feedbackTargetPoint={feedbackTargetPointFromAnswer(gameState.lastAnswer)}
             correctTargetName={currentTarget?.displayName}
@@ -609,6 +626,7 @@ export function App() {
             selectedPoint={clickedPointFromSelection(gameState.selection)}
             feedbackTone={gameState.lastAnswer?.isCorrect ? 'correct' : gameState.lastAnswer ? 'wrong' : undefined}
             showCorrectAfterMistake={showCorrectAfterMistake}
+            showRepresentativePoints={gameState.config.showRepresentativePoints}
             onCountryClick={handleMapSelection}
           />
         </Suspense>

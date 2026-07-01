@@ -49,11 +49,11 @@ function endMessage(state: GameState): string {
 function passiveStatus(question: Question | null): string {
   switch (question?.answerKind) {
     case 'text-input':
-      return 'Enter answer';
+      return 'Type the capital';
     case 'visual-choice':
       return 'Choose a flag';
     default:
-      return 'Select a location';
+      return 'Click the country on the map';
   }
 }
 
@@ -141,6 +141,10 @@ export function GameBar({
   const selectedVisualEntityId = selectedVisualOptionId
     ? question?.visualChoices?.find((choice) => choice.id === selectedVisualOptionId)?.entityId
     : undefined;
+  const feedbackClass = feedback && !gameComplete
+    ? ` question-cue--${feedback.tone}`
+    : '';
+  const showActionFeedback = feedback && !gameComplete && gameState.status === 'ready-for-next';
 
   function handleTextSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -151,7 +155,10 @@ export function GameBar({
 
   return (
     <>
-      <section className="question-cue" aria-label="Current question">
+      <section
+        className={`question-cue${feedbackClass}${gameComplete ? ' question-cue--complete' : ''}`}
+        aria-label="Current question"
+      >
         <span className="prompt-label" data-testid="prompt-label">
           {gameComplete ? 'Game over' : question?.promptLabel ?? 'Loading…'}
         </span>
@@ -181,6 +188,48 @@ export function GameBar({
             {gameComplete ? endMessage(gameState) : targetName ?? 'Loading…'}
           </strong>
         </span>
+        {!gameComplete && question?.answerKind === 'text-input' ? (
+          <form className="text-answer-form" onSubmit={handleTextSubmit}>
+            <label className="sr-only" htmlFor="text-answer">Answer</label>
+            <input
+              id="text-answer"
+              data-testid="text-answer"
+              type="text"
+              value={textAnswer}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="Type the capital"
+              onChange={(event) => onTextAnswerChange(event.target.value)}
+            />
+            {validationMessage ? (
+              <span className="text-answer-message" role="alert">{validationMessage}</span>
+            ) : null}
+          </form>
+        ) : null}
+        {!gameComplete && question?.answerKind === 'visual-choice' ? (
+          <div className="flag-choice-grid" data-testid="flag-choice-grid">
+            {question.visualChoices?.map((option, optionIndex) => (
+              <FlagImage
+                key={option.entityId}
+                option={option}
+                optionIndex={optionIndex}
+                optionCount={question.visualChoices?.length ?? 0}
+                selected={selectedVisualEntityId === option.entityId}
+                onSelect={onVisualChoiceSelect}
+              />
+            ))}
+          </div>
+        ) : null}
+        {!gameComplete &&
+        question?.answerKind === 'map-selection' &&
+        !feedback &&
+        (interactionState === 'pre-selection' || interactionState === 'selected-but-unvalidated') ? (
+          <span className="question-cue__hint" data-testid="action-status">
+            {interactionState === 'selected-but-unvalidated'
+              ? 'Ready to check'
+              : passiveStatus(question)}
+          </span>
+        ) : null}
       </section>
 
       <section className="game-bar" aria-label="Current action" data-testid="game-bar">
@@ -189,54 +238,26 @@ export function GameBar({
             <span className="game-bar__hint" data-testid="action-status">Loading…</span>
           ) : interactionState === 'validating' ? (
             <span className="game-bar__hint" data-testid="action-status">Checking…</span>
-          ) : feedback?.tone === 'correct' ? (
-            <span className="sr-only" data-testid="accessible-feedback" role="status">
-              {feedback.title}. {feedback.detail}
-            </span>
-          ) : feedback ? (
+          ) : showActionFeedback ? (
             <span
               className={`game-bar__feedback game-bar__feedback--${feedback.tone}`}
               data-testid="feedback-panel"
             >
               <strong>{feedback.title}</strong>
-              <span className="sr-only">{feedback.detail}</span>
+              <span className="sr-only" data-testid="accessible-feedback" role="status">
+                {feedback.title}. {feedback.detail}
+              </span>
             </span>
-          ) : interactionState === 'selected-but-unvalidated' && question?.answerKind === 'map-selection' ? (
-            <span className="game-bar__hint" data-testid="action-status">Check answer</span>
-          ) : gameComplete ? null : question?.answerKind === 'text-input' ? (
-            <form className="text-answer-form" onSubmit={handleTextSubmit}>
-              <label className="sr-only" htmlFor="text-answer">Answer</label>
-              <input
-                id="text-answer"
-                data-testid="text-answer"
-                type="text"
-                value={textAnswer}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder="Type the capital"
-                onChange={(event) => onTextAnswerChange(event.target.value)}
-              />
-              {validationMessage ? (
-                <span className="text-answer-message" role="alert">{validationMessage}</span>
-              ) : null}
-            </form>
-          ) : gameComplete ? null : question?.answerKind === 'visual-choice' ? (
-            <div className="flag-choice-grid" data-testid="flag-choice-grid">
-              {question.visualChoices?.map((option, optionIndex) => (
-                <FlagImage
-                  key={option.entityId}
-                  option={option}
-                  optionIndex={optionIndex}
-                  optionCount={question.visualChoices?.length ?? 0}
-                  selected={selectedVisualEntityId === option.entityId}
-                  onSelect={onVisualChoiceSelect}
-                />
-              ))}
-            </div>
+          ) : feedback?.tone === 'correct' ? (
+            <span className="sr-only" data-testid="accessible-feedback" role="status">
+              {feedback.title}. {feedback.detail}
+            </span>
+          ) : feedback ? (
+            <span className="sr-only" data-testid="accessible-feedback" role="status">
+              {feedback.title}. {feedback.detail}
+            </span>
           ) : (
-            <span className="game-bar__hint" data-testid="action-status">
-              {passiveStatus(question)}
-            </span>
+            <span className="game-bar__feedback-spacer" aria-hidden="true" />
           )}
           {gameComplete ? (
             <div className="game-summary" data-testid="game-summary">

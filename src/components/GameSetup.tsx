@@ -39,6 +39,9 @@ export function GameSetup({ playableCount, records, poolCounts, initialDraft, on
   const [autoSubmit, setAutoSubmit] = useState(initialSetupDraft.autoSubmit);
   const [autoAdvance, setAutoAdvance] = useState(initialSetupDraft.autoAdvance);
   const [includeAntarctica, setIncludeAntarctica] = useState(initialSetupDraft.includeAntarctica);
+  const [showRepresentativePoints, setShowRepresentativePoints] = useState(
+    initialSetupDraft.showRepresentativePoints,
+  );
   const [textValidationPolicy, setTextValidationPolicy] = useState<TextValidationPolicy>(
     initialSetupDraft.textValidationPolicy,
   );
@@ -69,6 +72,7 @@ export function GameSetup({ playableCount, records, poolCounts, initialDraft, on
       autoSubmit: showAutoSubmit ? autoSubmit : false,
       autoAdvance,
       includeAntarctica,
+      showRepresentativePoints,
       textValidationPolicy,
       scoreVisibility: 'live',
     };
@@ -276,7 +280,15 @@ export function GameSetup({ playableCount, records, poolCounts, initialDraft, on
           ) : null}
 
           <fieldset className="automation-options">
-            <legend>Optional automation</legend>
+            <legend>Map helpers and automation</legend>
+            <label>
+              <input
+                type="checkbox"
+                checked={showRepresentativePoints}
+                onChange={(event) => setShowRepresentativePoints(event.target.checked)}
+              />
+              Show centroid markers
+            </label>
             {showAutoSubmit ? (
               <label>
                 <input

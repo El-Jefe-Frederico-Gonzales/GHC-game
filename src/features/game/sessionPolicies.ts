@@ -108,6 +108,7 @@ export interface SetupDraft {
   autoSubmit: boolean;
   autoAdvance: boolean;
   includeAntarctica: boolean;
+  showRepresentativePoints: boolean;
   textValidationPolicy: TextValidationPolicy;
   scoreVisibility: ScoreVisibility;
   /**
@@ -129,6 +130,7 @@ export interface EffectiveSessionConfig {
   autoSubmit: boolean;
   autoAdvance: boolean;
   includeAntarctica: boolean;
+  showRepresentativePoints: boolean;
   textValidationPolicy: TextValidationPolicy;
   scoreVisibility: ScoreVisibility;
   scored: boolean;
@@ -146,6 +148,7 @@ export const DEFAULT_SETUP_DRAFT: SetupDraft = {
   autoSubmit: false,
   autoAdvance: false,
   includeAntarctica: false,
+  showRepresentativePoints: true,
   textValidationPolicy: 'tolerant',
   scoreVisibility: 'live',
 };
@@ -242,6 +245,7 @@ export function resolveSetupDraft(
     autoSubmit: draft.autoSubmit,
     autoAdvance: draft.autoAdvance,
     includeAntarctica: draft.includeAntarctica,
+    showRepresentativePoints: draft.showRepresentativePoints,
     textValidationPolicy: draft.textValidationPolicy,
     scoreVisibility: policy.scored ? (draft.scoreVisibility ?? 'live') : 'hidden',
     scored: policy.scored,
