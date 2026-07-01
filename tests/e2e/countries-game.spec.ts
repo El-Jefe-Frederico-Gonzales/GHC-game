@@ -330,16 +330,26 @@ test('supports representative text and visual-choice modes without map-answer lo
   const capitalMap = await waitForMap(page);
   await expect(page.getByTestId('prompt-label')).toHaveText('Name the capital');
   await expect(capitalMap).toHaveAttribute('data-focused-target-id', /.+/);
+  await expect(capitalMap).toHaveAttribute('data-target-cue-visible', 'true');
+  await expect(capitalMap).toHaveAttribute('data-highlighted-target-id', /.+/);
+  await expect(capitalMap).toHaveAttribute('data-highlight-tone', 'target');
+  await expect(page.getByTestId('target-icon')).toBeVisible();
   await page.getByTestId('text-answer').fill('not a capital');
   await page.getByRole('button', { name: 'Check answer' }).click();
   await expect(page.getByTestId('feedback-panel')).toContainText('Incorrect');
+  await expect(capitalMap).toHaveAttribute('data-highlight-tone', 'wrong');
 
   await openSetup(page);
   await page.getByTestId('question-mode').selectOption('entity_name_to_flag_choice');
   await page.getByTestId('series-size').selectOption('10');
   await page.getByRole('button', { name: 'Start game' }).click();
-  await waitForMap(page);
+  const flagMap = await waitForMap(page);
   await expect(page.getByTestId('prompt-label')).toHaveText('Choose the matching flag');
+  await expect(flagMap).toHaveAttribute('data-focused-target-id', /.+/);
+  await expect(flagMap).toHaveAttribute('data-target-cue-visible', 'true');
+  await expect(flagMap).toHaveAttribute('data-highlighted-target-id', /.+/);
+  await expect(flagMap).toHaveAttribute('data-highlight-tone', 'target');
+  const firstFlagCueId = await flagMap.getAttribute('data-target-cue-id');
   await expect(page.getByTestId('target-icon')).toHaveCount(0);
   const flagChoices = page.locator('.flag-choice');
   await expect(flagChoices).toHaveCount(4);
@@ -348,6 +358,13 @@ test('supports representative text and visual-choice modes without map-answer lo
   await flagChoices.first().click();
   await page.getByRole('button', { name: 'Check answer' }).click();
   await expectCommittedFeedback(page);
+  await expect(flagMap).toHaveAttribute('data-highlight-tone', /correct|wrong/);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(flagMap).toHaveAttribute('data-highlight-tone', 'target');
+  await expect
+    .poll(async () => await flagMap.getAttribute('data-target-cue-id'))
+    .not.toBe(firstFlagCueId);
+  await expect(page.getByTestId('target-icon')).toHaveCount(0);
 });
 
 

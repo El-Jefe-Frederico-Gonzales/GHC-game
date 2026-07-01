@@ -373,6 +373,8 @@ function questionForRecord(
     return {
       ...base,
       promptLabel: 'Name the capital',
+      promptIconPath: record.flagPath,
+      promptIconFallbackPath: record.iconPath,
       textAnswerCandidates: answers.map((answer) => answer.candidate),
     };
   }

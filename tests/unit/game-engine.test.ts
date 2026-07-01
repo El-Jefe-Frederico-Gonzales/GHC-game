@@ -133,6 +133,9 @@ describe('shared game mode registry', () => {
       GAME_MODE_DEFINITIONS.find((mode) => mode.id === 'entity_name_to_map')?.promptIconPolicy,
     ).toBe('entity-flag');
     expect(
+      GAME_MODE_DEFINITIONS.find((mode) => mode.id === 'entity_name_to_capital_text')?.promptIconPolicy,
+    ).toBe('entity-flag');
+    expect(
       GAME_MODE_DEFINITIONS.find((mode) => mode.id === 'capital_name_to_map')?.promptIconPolicy,
     ).toBe('none');
   });
@@ -838,8 +841,20 @@ describe('representative modes 4 and 10', () => {
       config({ modeId: 'entity_name_to_map', fixedQuestionCount: 1 }, realRecords.length),
       'icon-seed',
     ).rounds[0];
+    const nameToCapital = planQuestions(
+      realRecords,
+      config({ modeId: 'entity_name_to_capital_text', fixedQuestionCount: 1 }, realRecords.length),
+      'capital-icon-seed',
+    ).rounds[0];
+    const nameToFlag = planQuestions(
+      realRecords,
+      config({ modeId: 'entity_name_to_flag_choice', fixedQuestionCount: 1 }, realRecords.length),
+      'flag-icon-seed',
+    ).rounds[0];
 
     expect(modeOne?.promptIconPath).toMatch(/^\/assets\/(?:flags\/4x3|icons)\//);
+    expect(nameToCapital?.promptIconPath).toMatch(/^\/assets\/(?:flags\/4x3|icons)\//);
+    expect(nameToFlag?.promptIconPath).toBeUndefined();
     expect(
       GAME_MODE_DEFINITIONS.find((mode) => mode.id === 'capital_name_to_map')?.promptIconPolicy,
     ).toBe('none');

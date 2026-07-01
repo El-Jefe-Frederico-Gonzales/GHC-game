@@ -46,6 +46,7 @@ const LOCAL_STYLE: StyleSpecification = {
 interface CountryMapProps {
   dataset: CountryDataset;
   targetId?: string;
+  targetCueId?: string;
   focusTargetId?: string;
   focusKey?: string;
   targetPoint?: LonLat;
@@ -62,6 +63,7 @@ interface CountryMapProps {
 
 interface HighlightState {
   targetId?: string;
+  targetCueId?: string;
   selectedCountryId?: string;
   feedbackTone?: 'correct' | 'wrong';
   showCorrectAfterMistake: boolean;
@@ -211,14 +213,31 @@ function updateHighlights(
   const revealCorrectTarget = state.feedbackTone === 'wrong'
     && state.showCorrectAfterMistake
     && state.targetId !== undefined;
+  const highlightedTargetId = revealCorrectTarget
+    ? state.targetId
+    : state.targetCueId;
+  const targetTone = revealCorrectTarget
+    ? 'target'
+    : state.targetCueId
+      ? state.feedbackTone ?? 'target'
+      : undefined;
   map.setFilter(
     TARGET_LAYER_ID,
-    filterForCountry(revealCorrectTarget ? state.targetId : undefined),
+    filterForCountry(highlightedTargetId),
   );
   map.setPaintProperty(
     TARGET_LAYER_ID,
     'fill-color',
-    '#f0b44d',
+    targetTone === 'correct'
+      ? '#2fba6a'
+      : targetTone === 'wrong'
+        ? '#e00016'
+        : '#f0b44d',
+  );
+  map.setPaintProperty(
+    TARGET_LAYER_ID,
+    'fill-opacity',
+    targetTone === 'correct' || targetTone === 'wrong' ? 0.62 : 0.52,
   );
   map.setFilter(SELECTED_LAYER_ID, filterForCountry(state.selectedCountryId));
   map.setFilter(SELECTED_OUTLINE_LAYER_ID, filterForCountry(state.selectedCountryId));
@@ -232,13 +251,26 @@ function updateHighlights(
         : '#4388c7',
   );
 
-  if (revealCorrectTarget && state.targetId) {
-    container.dataset.highlightedTargetId = state.targetId;
-    container.dataset.highlightTone = state.feedbackTone;
-    container.dataset.correctTargetVisible = 'true';
+  if (highlightedTargetId && targetTone) {
+    container.dataset.highlightedTargetId = highlightedTargetId;
+    container.dataset.highlightTone = targetTone;
+    if (state.targetCueId) {
+      container.dataset.targetCueId = state.targetCueId;
+      container.dataset.targetCueVisible = 'true';
+    } else {
+      delete container.dataset.targetCueId;
+      delete container.dataset.targetCueVisible;
+    }
   } else {
     delete container.dataset.highlightedTargetId;
     delete container.dataset.highlightTone;
+    delete container.dataset.targetCueId;
+    delete container.dataset.targetCueVisible;
+  }
+
+  if (revealCorrectTarget && state.targetId) {
+    container.dataset.correctTargetVisible = 'true';
+  } else {
     delete container.dataset.correctTargetVisible;
   }
   if (state.selectedCountryId) {
@@ -363,6 +395,7 @@ function setConnector(
 export function CountryMap({
   dataset,
   targetId,
+  targetCueId,
   focusTargetId,
   focusKey,
   targetPoint,
@@ -392,7 +425,13 @@ export function CountryMap({
   }, [onCountryClick]);
 
   useEffect(() => {
-    const state = { targetId, selectedCountryId, feedbackTone, showCorrectAfterMistake };
+    const state = {
+      targetId,
+      targetCueId,
+      selectedCountryId,
+      feedbackTone,
+      showCorrectAfterMistake,
+    };
     highlightRef.current = state;
     const map = mapRef.current;
     const container = containerRef.current;
@@ -400,7 +439,7 @@ export function CountryMap({
       updateHighlights(map, container, state);
       clearConnector(map, container);
     }
-  }, [feedbackTone, selectedCountryId, showCorrectAfterMistake, targetId]);
+  }, [feedbackTone, selectedCountryId, showCorrectAfterMistake, targetCueId, targetId]);
 
   useEffect(() => {
     targetPointRef.current = targetPoint;

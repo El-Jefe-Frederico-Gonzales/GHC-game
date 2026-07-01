@@ -122,6 +122,14 @@ function resetSelectionForEmptyText(state: GameState): GameState {
   };
 }
 
+function needsPreValidationTargetCue(state: GameState): boolean {
+  return Boolean(
+    state.currentRound &&
+    state.currentRound.answerKind !== 'map-selection' &&
+    state.currentRound.promptRenderer === 'entity-name',
+  );
+}
+
 export function App() {
   const [dataset, setDataset] = useState<CountryDataset | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -281,6 +289,9 @@ export function App() {
       : distanceLabel;
   })();
   const showCorrectAfterMistake = shouldRevealCorrectAfterMistake(gameState);
+  const targetCueId = needsPreValidationTargetCue(gameState)
+    ? currentTarget?.id
+    : undefined;
 
   const startGame = useCallback(
     (config: GameConfig, draft?: SetupDraft) => {
@@ -614,9 +625,8 @@ export function App() {
             targetId={gameState.currentRound?.answerKind === 'map-selection'
               ? currentTarget?.id
               : undefined}
-            focusTargetId={gameState.currentRound?.answerKind === 'text-input'
-              ? currentTarget?.id
-              : undefined}
+            targetCueId={targetCueId}
+            focusTargetId={targetCueId}
             focusKey={gameState.currentRound?.id}
             targetPoint={currentTarget?.representativePoint}
             feedbackTargetPoint={feedbackTargetPointFromAnswer(gameState.lastAnswer)}

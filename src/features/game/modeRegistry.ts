@@ -139,7 +139,7 @@ export const GAME_MODE_DEFINITIONS = [
     distancePolicy: 'none',
     textPolicy: 'capital-strict-tolerant',
     distractorPolicy: null,
-    promptIconPolicy: 'none',
+    promptIconPolicy: 'entity-flag',
     availability: 'enabled',
   },
   {
