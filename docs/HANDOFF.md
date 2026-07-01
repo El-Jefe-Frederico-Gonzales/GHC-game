@@ -1,8 +1,8 @@
 # Handoff — Geography App
 
-Date updated: 2026-06-25
-Current handoff: Geography App 3.0 GitHub/Vercel transition preparation
-Authority status: `TRANSITION_PENDING`
+Date updated: 2026-07-01
+Current handoff: Geography App 3.0 GitHub/Vercel activation
+Authority status: `ACTIVE — GITHUB MAIN AUTHORITATIVE`
 
 ## Transition status
 
@@ -13,9 +13,10 @@ cleanup:
 
 `/private/tmp/geo-app-pre-github-transition-20260625-1950.tar.gz`
 
-GitHub is not authoritative yet. Vercel Git integration is not active yet.
-Routine ZIP handoffs remain historical/local fallback until activation, then
-become emergency-only.
+GitHub `main` in `El-Jefe-Frederico-Gonzales/GHC-game` is authoritative.
+Vercel Git integration is active for project `ghc-game` in scope
+`el-jefe-frederico-gonzales-projects`. Routine ZIP handoffs are retired and
+reserved for emergency fallback only.
 
 ## Local transition changes
 
@@ -39,27 +40,34 @@ become emergency-only.
   are Natural Earth GeoJSON files between 10 and 20 MiB; no current file needs
   Git LFS.
 
-## Remaining external gates
+## Activated external workflow
 
-Codex stopped before external publication. Local validation, local production
-preview smoke, production-dependency audit, and local Git initialization have
-been completed or are being completed as part of this transition checkpoint.
+The approved public repository is
+`El-Jefe-Frederico-Gonzales/GHC-game`. GitHub Actions CI passed and the clean
+GitHub clone validation passed before Vercel activation. The `main` branch
+ruleset is active: pull requests required, validation status required,
+conversation resolution required, linear history required, force pushes
+blocked, branch deletion blocked, squash-only merging, and zero required
+approvals for the single-maintainer repository.
 
-Codex must not create or connect a GitHub remote until the user
-identifies/verifies the exact GitHub owner/repository.
+PR #1 (`chore/verify-vercel-preview`) was preview-verified and squash-merged.
+Verified preview deployment:
 
-Remaining gates:
+- ID: `dpl_6VSa5z1JmjfUZhHBJinGo5x6TnzF`
+- URL: `https://ghc-game-3rnf5xv8i-el-jefe-frederico-gonzales-projects.vercel.app`
+- branch SHA: `9324cbeb0698b2586c74d48edc066df2954c0407`
+- target/status: preview / Ready
 
-1. verify/create/connect the exact approved GitHub repository;
-2. push `main` without force;
-3. verify local/remote SHAs;
-4. clean-clone validation from the GitHub repository;
-5. branch protection after CI succeeds;
-6. GitHub-connected Vercel import;
-7. preview smoke test from exact GitHub commit;
-8. protected merge to `main`;
-9. production smoke test from GitHub `main`;
-10. activation documentation commit.
+The first GitHub-connected production deployment from `main` was verified:
+
+- ID: `dpl_4LNyvxG15jeaFFUDqJeuqC15tyxm`
+- URL: `https://ghc-game-cngtpagp4-el-jefe-frederico-gonzales-projects.vercel.app`
+- SHA: `39dd7cb8ab22f80976ad94aa927847fa9f7f8426`
+- target/status: production / Ready
+
+Smoke testing confirmed root HTML, built JavaScript/CSS, local GeoJSON, local
+SVG flags, and the local relief raster load with no prohibited remote map,
+tile, data, flag, auth, analytics, backend, or serverless-function request.
 
 ## Latest transition validation
 
@@ -122,8 +130,8 @@ paths, and no Git LFS pointer text in `dist`. The only `file://` occurrence in
 ## Stabilized baseline scope boundaries
 
 - During the E1 baseline, no deployment occurred and GitHub/Vercel were not
-  activated. The current transition may initialize local Git, but must not push
-  or connect a remote before the remaining external gates.
+  activated. That boundary is historical; the 2026-07-01 activation record
+  above now governs repository and deployment workflow.
 - No backend, accounts, analytics, secrets, paid service, external map service,
   hosted tile dependency, runtime Wikipedia fetch/scrape, external flag API,
   flag CDN, or emoji flags were added.

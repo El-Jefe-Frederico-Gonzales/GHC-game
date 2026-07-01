@@ -1,36 +1,29 @@
 # Next Steps — Geography App
 
-Date updated: 2026-06-25
+Date updated: 2026-07-01
 
-## Current transition action
+## Current transition state
 
-Geography App 3.0 is now in GitHub/Vercel transition preparation with status
-`TRANSITION_PENDING`.
+Geography App 3.0 is now `ACTIVE — GITHUB MAIN AUTHORITATIVE`.
 
-Codex has inspected the local repository and found no existing `.git`
-directory, remote, branch, tag, or Git history in the project folder. A
-pre-transition source snapshot was created outside the repository before
-cleanup. Local cleanup, documentation, CI file creation, production-preview
-smoke, registry audit, validation, and local Git initialization have been
-completed or are being completed as part of this transition checkpoint.
+The normal workflow is now GitHub pull requests into
+`El-Jefe-Frederico-Gonzales/GHC-game` with GitHub-connected Vercel preview and
+production deployments. Local VS Code development remains supported, but local
+folders are working copies rather than the source of truth.
 
-The next external gate requires explicit user direction: the exact GitHub
-owner and repository name must be identified and verified before Codex creates
-or connects a remote. Do not create a remote under an inferred account or
-organization.
+Routine ZIP handoffs are retired. Use ZIP only as an emergency fallback when
+GitHub access is unavailable or a reviewer explicitly asks for a local packet.
 
-After the local baseline commit, continue with:
+Verified activation facts:
 
-1. choose/verify GitHub owner and empty repository;
-2. push `main` without force;
-3. verify local/remote SHAs;
-4. clone into a clean sibling directory and rerun validation;
-5. configure branch protection after CI succeeds;
-6. import the GitHub repository into Vercel;
-7. verify preview from the exact GitHub commit;
-8. merge through protected `main`;
-9. verify production from GitHub `main`;
-10. update activation docs and declare GitHub authoritative only then.
+- Repository: `El-Jefe-Frederico-Gonzales/GHC-game` (public).
+- Vercel scope/project: `el-jefe-frederico-gonzales-projects/ghc-game`
+  (`prj_pNJrOnZ55DYYnSxLkSBHNg30PaTx`).
+- Preview PR #1 passed at deployment `dpl_6VSa5z1JmjfUZhHBJinGo5x6TnzF`, SHA
+  `9324cbeb0698b2586c74d48edc066df2954c0407`.
+- Production after PR #1 passed at deployment
+  `dpl_4LNyvxG15jeaFFUDqJeuqC15tyxm`, SHA
+  `39dd7cb8ab22f80976ad94aa927847fa9f7f8426`.
 
 ## Stabilized baseline carried into transition
 
@@ -54,7 +47,7 @@ Enabled representative modes remain:
 
 Modes 2–3, 5–9, and 11–12 remain gated. No gameplay mode, data pool, flag
 source, backend, remote map service, or public-mode availability changed during
-the GitHub/Vercel transition preparation.
+the GitHub/Vercel transition/activation documentation work.
 
 ## Cartography pilot status
 
@@ -83,25 +76,16 @@ DEMs, and elevation grids are not committed.
 
 ## Next action for Codex
 
-Finish the local GitHub/Vercel transition gates that do not require external
-account authority:
-
-- clean generated local artifacts;
-- update repository workflow, deployment, provenance and notice docs;
-- add GitHub Actions CI validation without Vercel deployment automation;
-- run clean install, validation, tests, build, preview smoke, and post-build
-  security/personal-path audits;
-- initialize local Git and commit the publishable baseline.
-
-Then stop until the user identifies the exact GitHub owner/repository and
-authorizes external GitHub/Vercel actions.
+Use a feature branch and pull request for the next implementation or review
+task. Keep Vercel deployment automatic through the GitHub integration. Do not
+use routine local Vercel CLI deployment or routine ZIP packets.
 
 ## Do not start yet
 
 - creating or connecting a GitHub remote under an inferred owner;
 - pushing before local validation passes;
-- production deployment;
-- Vercel import/preview update before a verified GitHub repository exists;
+- direct production deployment outside the GitHub-connected workflow;
+- Vercel import/preview update outside the verified GitHub repository;
 - full 12-mode public rollout;
 - separate Natural Earth bathymetry-only source;
 - NOAA ETOPO 2022 or GEBCO preprocessing;

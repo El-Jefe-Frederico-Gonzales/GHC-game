@@ -6,15 +6,16 @@ Use this checklist at every iteration before approving changes.
 
 - Did the session read `docs/PROJECT_CONTEXT.md` first?
 - Did the session read the relevant architecture and handoff documents?
-- Is the authority state correct: local-first before transition, or
-  `TRANSITION_PENDING` during GitHub/Vercel activation?
-- If GitHub transition is active, is status still clearly marked
-  `TRANSITION_PENDING` until push, SHA verification, clean-clone validation,
-  GitHub-connected Vercel preview, and production verification all pass?
+- Is the authority state correct: local-first before transition,
+  `TRANSITION_PENDING` during GitHub/Vercel activation, or
+  `ACTIVE — GITHUB MAIN AUTHORITATIVE` after activation?
+- If GitHub/Vercel is active, are changes made through branches, pull
+  requests, CI, and GitHub-connected Vercel deployments rather than routine
+  ZIP handoffs or direct local deploys?
 - Were GitHub operations avoided unless explicitly requested and scoped to the
   verified owner/repository?
 - Before GitHub activation, was a handoff ZIP created when crossing
-  ChatGPT/Codex?
+  ChatGPT/Codex? After activation, was ZIP avoided except emergency fallback?
 - Is the ZIP stored under the prompt-specified local folder (`log/` for current
   validation handoffs, otherwise `logs/handoff-packets/`)?
 - Does the ZIP exclude `node_modules`, build outputs, caches and unrelated generated files?

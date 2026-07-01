@@ -1,12 +1,12 @@
 # Project Context — Geography App
 
 Date created: 2026-06-23
-Date updated: 2026-06-25
+Date updated: 2026-07-01
 Project folder: `~/Desktop/Geo app`
-Active workflow: GitHub/Vercel transition pending. The local folder remains the
-working source until the GitHub push, SHA verification, clean-clone validation,
-GitHub-connected Vercel preview verification, and GitHub-connected Vercel
-production verification all pass.
+Active workflow: `ACTIVE — GITHUB MAIN AUTHORITATIVE`. GitHub `main` in
+`El-Jefe-Frederico-Gonzales/GHC-game` is now the source of truth. Local VS Code
+folders are working copies, and Vercel deploys from the connected GitHub
+repository.
 
 ## 1. Product vision
 
@@ -97,16 +97,11 @@ MVP should prepare, without overbuilding:
 - Project documents are the source of truth across ChatGPT, Codex, VS Code and terminal work.
 - Codex performs file edits and implementation.
 - ChatGPT performs architecture, review, prompt design and technical critique.
-- The local folder `~/Desktop/Geo app` remains the active working source while
-  transition status is `TRANSITION_PENDING`.
-- GitHub becomes the source of truth only after successful local validation,
-  push, SHA verification, clean-clone validation, and GitHub-connected Vercel
-  preview and production smoke tests.
+- GitHub `main` is now the authoritative source of truth. Local folders are
+  working copies and must synchronize through Git.
 - Every iteration must update at least one persistent document.
-- Before GitHub activation, every ChatGPT/Codex crossover must use a ZIP
-  handoff packet. After activation, routine ZIP packets become an emergency
-  fallback only; GitHub commits and pull requests become the normal review
-  trail.
+- Routine ZIP handoffs are retired. ZIP packets are emergency fallback only;
+  GitHub commits and pull requests are the normal review trail.
 - The current MVP must describe its Natural Earth Admin-0 prompt pool as an
   entity/dataset scope, not imply that every prompt is a sovereign country.
 - A sovereign-only mode requires a separate, explicit product and data-policy
@@ -142,35 +137,43 @@ Codex cannot complete cleanly.
 - Codex: local file creation, implementation, refactoring, tests, packaging, review-packet generation.
 - VS Code: manual inspection, terminal, local server, test execution, code review.
 - Browser: local app testing.
-- GitHub: transition target for source-of-truth workflow, but authoritative
-  only after all activation gates pass.
+- GitHub: authoritative source-of-truth workflow.
 
 ## 5. Current project state
 
-Status: Geography App 3.0 GitHub/Vercel transition is `TRANSITION_PENDING`.
+Status: `ACTIVE — GITHUB MAIN AUTHORITATIVE`.
+
 The repository had no existing `.git` directory at transition entry, so there
 was no prior local Git history or remote to preserve. A pre-transition source
 snapshot was created outside the repository at
 `/private/tmp/geo-app-pre-github-transition-20260625-1950.tar.gz` before
-cleanup. Cleanup, documentation, CI file creation, local validation,
-production-preview smoke, production-dependency audit, and local Git
-initialization have been completed or are being completed as part of this
-transition checkpoint. GitHub is not authoritative yet, and no
-GitHub-connected Vercel preview or production deployment has been verified yet.
-The previous direct Vercel preview created on 2026-06-24 remains historical
-only; production was not deployed through that route.
+cleanup.
 
-Transition gates still required before declaring GitHub authoritative:
+The approved GitHub repository is public:
+`El-Jefe-Frederico-Gonzales/GHC-game`. GitHub Actions CI passed, clean GitHub
+clone validation passed, and the branch protection/ruleset is active with pull
+requests, required validation status, conversation resolution, linear history,
+force-push blocking, deletion blocking, squash-only merging, and zero required
+approvals for the single-maintainer repository.
 
-1. explicit approved GitHub owner/repository selection;
-2. push without force and SHA verification;
-3. clean sibling clone validation from GitHub;
-4. branch protection/ruleset setup after CI succeeds;
-5. GitHub-connected Vercel import;
-6. preview deployment verification from the exact GitHub commit;
-7. protected merge to `main`;
-8. production deployment verification from GitHub `main`;
-9. final activation documentation commit.
+Vercel Git integration is active for project `ghc-game` in scope
+`el-jefe-frederico-gonzales-projects` (project ID
+`prj_pNJrOnZ55DYYnSxLkSBHNg30PaTx`). Vercel deploys from GitHub, not from ZIP
+upload or routine local CLI deployment. Environment variables are none, Git
+LFS is disabled, the framework is Vite, root is `.`, build command is
+`npm run build`, output directory is `dist`, and production branch is `main`.
+
+Preview PR #1 was preview-verified and squash-merged. Verified preview
+deployment `dpl_6VSa5z1JmjfUZhHBJinGo5x6TnzF` was Ready, target `preview`, at
+branch SHA `9324cbeb0698b2586c74d48edc066df2954c0407`.
+
+The first GitHub-connected production deployment from `main` was verified
+Ready as deployment `dpl_4LNyvxG15jeaFFUDqJeuqC15tyxm` at
+`https://ghc-game-cngtpagp4-el-jefe-frederico-gonzales-projects.vercel.app`
+with SHA `39dd7cb8ab22f80976ad94aa927847fa9f7f8426`. Smoke testing confirmed
+the root page, built JavaScript/CSS, local GeoJSON, local SVG flags, and local
+relief raster load, with no prohibited remote map/tile/data/flag/auth/
+analytics/backend requests and no Git LFS pointer served for checked assets.
 
 The runtime now defines all 12 canonical modes declaratively. Only mode 1
 (`entity_name_to_map`), mode 4 (`entity_name_to_capital_text`), and mode 10

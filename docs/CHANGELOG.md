@@ -1,5 +1,25 @@
 # Changelog — Geography App
 
+## 2026-07-01 — GitHub/Vercel transition activation documentation
+
+- Recorded the transition from local-first ZIP handoffs to GitHub `main` as
+  the source of truth for `El-Jefe-Frederico-Gonzales/GHC-game`.
+- Recorded public GitHub repository visibility, active branch protection,
+  GitHub Actions CI success, and clean GitHub clone validation success.
+- Recorded active Vercel Git integration for
+  `el-jefe-frederico-gonzales-projects/ghc-game`
+  (`prj_pNJrOnZ55DYYnSxLkSBHNg30PaTx`) with Vite, root `.`, build command
+  `npm run build`, output `dist`, production branch `main`, no environment
+  variables, and Git LFS disabled.
+- Recorded preview PR #1 verification:
+  `dpl_6VSa5z1JmjfUZhHBJinGo5x6TnzF`, SHA
+  `9324cbeb0698b2586c74d48edc066df2954c0407`, target preview, Ready.
+- Recorded the first GitHub-connected production verification after PR #1:
+  `dpl_4LNyvxG15jeaFFUDqJeuqC15tyxm`, SHA
+  `39dd7cb8ab22f80976ad94aa927847fa9f7f8426`, target production, Ready.
+- Documented that local VS Code development remains supported, while routine
+  ZIP handoffs are retired and emergency fallback only.
+
 ## 2026-06-25 — Geography App 3.0 GitHub/Vercel transition preparation
 
 - Began the approved transition from local-first ZIP handoffs to GitHub as
