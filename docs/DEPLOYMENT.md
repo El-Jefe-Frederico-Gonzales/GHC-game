@@ -5,7 +5,24 @@ Status: `TRANSITION_PENDING`
 
 ## Current authority state
 
-GitHub is not authoritative yet. Vercel Git integration is not active yet.
+GitHub is not authoritative yet. Vercel Git integration is connected for
+preview verification, but authority does not move to GitHub `main` until the
+preview, production, and final activation-documentation deployments are
+verified.
+
+Verified repository and project identities:
+
+- GitHub repository: `El-Jefe-Frederico-Gonzales/GHC-game`
+- GitHub repository URL:
+  `https://github.com/El-Jefe-Frederico-Gonzales/GHC-game`
+- Vercel account/team: `el-jefe-frederico-gonzales-projects`
+- Vercel project name: `ghc-game`
+- Vercel project ID: `prj_pNJrOnZ55DYYnSxLkSBHNg30PaTx`
+- Vercel Git connection:
+  `https://github.com/El-Jefe-Frederico-Gonzales/GHC-game.git`
+- Preview verification status: pending for branch
+  `chore/verify-vercel-preview`
+- Preview redeployment requested after confirming production branch is `main`.
 
 The transition is complete only after:
 
@@ -63,8 +80,12 @@ Recommended branch policy after the first successful CI run:
 
 Use Vercel's GitHub import, not ZIP upload and not routine local CLI deploy.
 
-- Source: connected GitHub repository.
-- Framework: Vite.
+- Source: connected GitHub repository
+  `El-Jefe-Frederico-Gonzales/GHC-game`.
+- Framework: Vite via repository `vercel.json`; Vercel project inspection
+  before the first Git deployment reports the preset as `Other`, so the
+  preview deployment must verify that the repository config applies
+  `npm run build` and `dist` correctly.
 - Production branch: `main`.
 - Root directory: repository root.
 - Install command: `npm ci`.
