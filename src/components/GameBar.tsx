@@ -6,7 +6,7 @@ import {
   getInteractionState,
   type GameState,
 } from '../features/game/gameState';
-import type { VisualChoiceAnswerInput } from '../features/game/answer';
+import type { AnswerResult, VisualChoiceAnswerInput } from '../features/game/answer';
 import type { Question, VisualChoiceOption } from '../features/game/questions';
 import { publicAssetUrl } from '../lib/assets/publicAssetUrl';
 import { formatDuration } from '../lib/time/formatDuration';
@@ -61,25 +61,61 @@ function willFinish(state: GameState): boolean {
   return !state.config.cyclesPool && state.roundIndex >= state.totalRounds - 1;
 }
 
+function firstTextAnswer(question: Question | null): string | undefined {
+  return question?.textAnswerCandidates?.[0]?.labels[0];
+}
+
+function visualChoiceFeedbackKind(
+  option: VisualChoiceOption,
+  answer: AnswerResult | null,
+): 'selected-correct' | 'selected-wrong' | 'correct-answer' | undefined {
+  if (!answer || answer.answerKind !== 'visual-choice') {
+    return undefined;
+  }
+  if (answer.isCorrect && option.id === answer.selectedOptionId) {
+    return 'selected-correct';
+  }
+  if (!answer.isCorrect && option.id === answer.selectedOptionId) {
+    return 'selected-wrong';
+  }
+  if (!answer.isCorrect && option.entityId === answer.targetCountryId) {
+    return 'correct-answer';
+  }
+  return undefined;
+}
+
 function FlagImage({
   option,
   optionIndex,
   optionCount,
   selected,
+  feedbackKind,
   onSelect,
 }: {
   option: VisualChoiceOption;
   optionIndex: number;
   optionCount: number;
   selected: boolean;
+  feedbackKind?: 'selected-correct' | 'selected-wrong' | 'correct-answer';
   onSelect: (choice: VisualChoiceAnswerInput) => void;
 }) {
   const flagUrl = publicAssetUrl(option.flagPath);
   const fallbackUrl = publicAssetUrl(option.fallbackIconPath);
+  const feedbackLabel = feedbackKind === 'selected-wrong'
+    ? `Your choice: ${option.label}`
+    : feedbackKind === 'correct-answer'
+      ? `Correct: ${option.label}`
+      : feedbackKind === 'selected-correct'
+        ? 'Correct'
+        : undefined;
 
   return (
     <button
-      className={`flag-choice${selected ? ' flag-choice--selected' : ''}`}
+      className={[
+        'flag-choice',
+        selected ? 'flag-choice--selected' : '',
+        feedbackKind ? `flag-choice--${feedbackKind}` : '',
+      ].filter(Boolean).join(' ')}
       type="button"
       aria-pressed={selected}
       onClick={() => onSelect({
@@ -101,6 +137,11 @@ function FlagImage({
         }}
       />
       <span className="sr-only">Flag option {optionIndex + 1} of {optionCount}</span>
+      {feedbackLabel ? (
+        <span className="flag-choice__feedback" data-testid="flag-choice-feedback">
+          {feedbackLabel}
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -145,6 +186,13 @@ export function GameBar({
     ? ` question-cue--${feedback.tone}`
     : '';
   const showActionFeedback = feedback && !gameComplete && gameState.status === 'ready-for-next';
+  const validatedAnswer = gameState.status === 'ready-for-next'
+    ? gameState.lastAnswer
+    : null;
+  const correctTextAnswer = validatedAnswer?.answerKind === 'text-input' &&
+    !validatedAnswer.isCorrect
+    ? firstTextAnswer(question)
+    : undefined;
 
   function handleTextSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -204,6 +252,11 @@ export function GameBar({
             {validationMessage ? (
               <span className="text-answer-message" role="alert">{validationMessage}</span>
             ) : null}
+            {correctTextAnswer ? (
+              <span className="text-answer-correction" data-testid="correct-text-answer">
+                Correct answer: {correctTextAnswer}
+              </span>
+            ) : null}
           </form>
         ) : null}
         {!gameComplete && question?.answerKind === 'visual-choice' ? (
@@ -215,6 +268,7 @@ export function GameBar({
                 optionIndex={optionIndex}
                 optionCount={question.visualChoices?.length ?? 0}
                 selected={selectedVisualEntityId === option.entityId}
+                feedbackKind={visualChoiceFeedbackKind(option, validatedAnswer)}
                 onSelect={onVisualChoiceSelect}
               />
             ))}

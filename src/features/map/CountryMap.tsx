@@ -147,6 +147,44 @@ function mergeBounds(
   target.extend(source.getNorthEast());
 }
 
+function focusCountryOnMap(
+  map: MapLibreMap,
+  container: HTMLDivElement,
+  dataset: CountryDataset,
+  countryId: string | undefined,
+  focusKey: string | undefined,
+): boolean {
+  if (!countryId) {
+    delete container.dataset.focusedTargetId;
+    delete container.dataset.focusRequestKey;
+    return false;
+  }
+
+  const bounds = boundsForCountry(dataset, countryId, map.getCenter().lng);
+  if (!bounds) {
+    delete container.dataset.focusedTargetId;
+    delete container.dataset.focusRequestKey;
+    return false;
+  }
+
+  map.stop();
+  map.setRenderWorldCopies(true);
+  container.dataset.worldCopies = 'true';
+  map.fitBounds(bounds, {
+    padding: {
+      top: 150,
+      right: 180,
+      bottom: 260,
+      left: 180,
+    },
+    duration: 650,
+    maxZoom: 3.25,
+  });
+  container.dataset.focusedTargetId = countryId;
+  container.dataset.focusRequestKey = focusKey ?? countryId;
+  return true;
+}
+
 function createSmallPlacePoints(dataset: CountryDataset): FeatureCollection<Point> {
   const features: FeatureCollection<Point>['features'] = [];
 
@@ -417,6 +455,8 @@ export function CountryMap({
   const highlightRef = useRef<HighlightState>({ showCorrectAfterMistake: false });
   const targetPointRef = useRef<LonLat | undefined>(undefined);
   const focusTargetIdRef = useRef<string | undefined>(focusTargetId);
+  const focusKeyRef = useRef<string | undefined>(focusKey);
+  const appliedFocusRequestRef = useRef<string | undefined>(undefined);
   const showRepresentativePointsRef = useRef(showRepresentativePoints);
   const smallPlacePoints = useMemo(() => createSmallPlacePoints(dataset), [dataset]);
 
@@ -453,7 +493,8 @@ export function CountryMap({
 
   useEffect(() => {
     focusTargetIdRef.current = focusTargetId;
-  }, [focusTargetId]);
+    focusKeyRef.current = focusKey;
+  }, [focusKey, focusTargetId]);
 
   useEffect(() => {
     showRepresentativePointsRef.current = showRepresentativePoints;
@@ -481,26 +522,33 @@ export function CountryMap({
   useEffect(() => {
     const map = mapRef.current;
     const container = containerRef.current;
-    if (!map || !container || !focusTargetId || !map.loaded()) {
+    if (!map || !container || !focusTargetId) {
       return;
     }
 
-    const bounds = boundsForCountry(dataset, focusTargetId, map.getCenter().lng);
-    if (!bounds) {
+    const focusRequestKey = `${focusKey ?? 'unkeyed'}:${focusTargetId}`;
+    if (appliedFocusRequestRef.current === focusRequestKey) {
       return;
     }
 
-    map.fitBounds(bounds, {
-      padding: {
-        top: 150,
-        right: 180,
-        bottom: 260,
-        left: 180,
-      },
-      duration: 650,
-      maxZoom: 3.25,
-    });
-    container.dataset.focusedTargetId = focusTargetId;
+    const applyFocus = () => {
+      if (appliedFocusRequestRef.current === focusRequestKey) {
+        return;
+      }
+      if (focusCountryOnMap(map, container, dataset, focusTargetId, focusRequestKey)) {
+        appliedFocusRequestRef.current = focusRequestKey;
+      }
+    };
+
+    if (map.loaded()) {
+      applyFocus();
+      return;
+    }
+
+    map.once('idle', applyFocus);
+    return () => {
+      map.off('idle', applyFocus);
+    };
   }, [dataset, focusKey, focusTargetId]);
 
   useEffect(() => {
@@ -774,19 +822,9 @@ export function CountryMap({
       container.dataset.representativePointsVisible = String(showRepresentativePointsRef.current);
 
       if (focusTargetIdRef.current) {
-        const bounds = boundsForCountry(dataset, focusTargetIdRef.current, map.getCenter().lng);
-        if (bounds) {
-          map.fitBounds(bounds, {
-            padding: {
-              top: 150,
-              right: 180,
-              bottom: 260,
-              left: 180,
-            },
-            duration: 650,
-            maxZoom: 3.25,
-          });
-          container.dataset.focusedTargetId = focusTargetIdRef.current;
+        const focusRequestKey = `${focusKeyRef.current ?? 'initial'}:${focusTargetIdRef.current}`;
+        if (focusCountryOnMap(map, container, dataset, focusTargetIdRef.current, focusRequestKey)) {
+          appliedFocusRequestRef.current = focusRequestKey;
         }
       }
 

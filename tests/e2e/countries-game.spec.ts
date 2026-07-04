@@ -87,6 +87,34 @@ async function expectCommittedFeedback(page: Page) {
   ).toContainText(/Correct|Incorrect/);
 }
 
+async function expectNewTargetFocus(map: Locator, previousTargetId: string | null, previousFocusKey: string | null) {
+  await expect.poll(async () => await map.getAttribute('data-target-cue-id')).not.toBe(previousTargetId);
+  const nextTargetId = await map.getAttribute('data-target-cue-id');
+  expect(nextTargetId).toBeTruthy();
+  await expect(map).toHaveAttribute('data-focused-target-id', nextTargetId ?? '');
+  await expect.poll(async () => await map.getAttribute('data-focus-request-key')).not.toBe(previousFocusKey);
+  await expect(map).toHaveAttribute('data-target-cue-visible', 'true');
+  await expect(map).toHaveAttribute('data-highlight-tone', 'target');
+}
+
+async function chooseWrongFlagOption(page: Page, map: Locator) {
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    await expect(page.getByTestId('flag-choice-feedback')).toHaveCount(0);
+    const targetId = await map.getAttribute('data-target-cue-id');
+    const focusKey = await map.getAttribute('data-focus-request-key');
+    await page.locator('.flag-choice').first().click();
+    await page.getByRole('button', { name: 'Check answer' }).click();
+    await expectCommittedFeedback(page);
+    const feedbackText = await page.getByTestId('feedback-panel').textContent();
+    if (feedbackText?.includes('Incorrect')) {
+      return { targetId, focusKey };
+    }
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByTestId('feedback-panel')).toHaveCount(0);
+  }
+  throw new Error('Could not produce a deterministic wrong flag answer within six questions.');
+}
+
 async function clickOpenAtlantic(page: Page, map: Locator) {
   const box = await map.boundingBox();
   if (!box) throw new Error('Map has no visible bounding box.');
@@ -334,10 +362,23 @@ test('supports representative text and visual-choice modes without map-answer lo
   await expect(capitalMap).toHaveAttribute('data-highlighted-target-id', /.+/);
   await expect(capitalMap).toHaveAttribute('data-highlight-tone', 'target');
   await expect(page.getByTestId('target-icon')).toBeVisible();
+  const firstCapitalCueId = await capitalMap.getAttribute('data-target-cue-id');
+  const firstCapitalFocusKey = await capitalMap.getAttribute('data-focus-request-key');
   await page.getByTestId('text-answer').fill('not a capital');
   await page.getByRole('button', { name: 'Check answer' }).click();
   await expect(page.getByTestId('feedback-panel')).toContainText('Incorrect');
   await expect(capitalMap).toHaveAttribute('data-highlight-tone', 'wrong');
+  await expect(page.getByTestId('correct-text-answer')).toContainText(/^Correct answer: \S/);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByTestId('correct-text-answer')).toHaveCount(0);
+  await expectNewTargetFocus(capitalMap, firstCapitalCueId, firstCapitalFocusKey);
+  const secondCapitalCueId = await capitalMap.getAttribute('data-target-cue-id');
+  const secondCapitalFocusKey = await capitalMap.getAttribute('data-focus-request-key');
+  await page.getByTestId('text-answer').fill('still not a capital');
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await expect(page.getByTestId('correct-text-answer')).toContainText(/^Correct answer: \S/);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expectNewTargetFocus(capitalMap, secondCapitalCueId, secondCapitalFocusKey);
 
   await openSetup(page);
   await page.getByTestId('question-mode').selectOption('entity_name_to_flag_choice');
@@ -349,21 +390,28 @@ test('supports representative text and visual-choice modes without map-answer lo
   await expect(flagMap).toHaveAttribute('data-target-cue-visible', 'true');
   await expect(flagMap).toHaveAttribute('data-highlighted-target-id', /.+/);
   await expect(flagMap).toHaveAttribute('data-highlight-tone', 'target');
-  const firstFlagCueId = await flagMap.getAttribute('data-target-cue-id');
   await expect(page.getByTestId('target-icon')).toHaveCount(0);
   const flagChoices = page.locator('.flag-choice');
   await expect(flagChoices).toHaveCount(4);
   await expect(page.getByRole('button', { name: 'Flag option 1 of 4' })).toBeVisible();
   await expect(page.getByRole('button', { name: /France|United States|United Kingdom|Palestine|Western Sahara|Kosovo|Antarctica/i })).toHaveCount(0);
-  await flagChoices.first().click();
-  await page.getByRole('button', { name: 'Check answer' }).click();
-  await expectCommittedFeedback(page);
+  const wrongFlagQuestion = await chooseWrongFlagOption(page, flagMap);
+  await expect(page.locator('.flag-choice--selected-wrong')).toHaveCount(1);
+  await expect(page.locator('.flag-choice--correct-answer')).toHaveCount(1);
+  await expect(page.locator('.flag-choice--selected-wrong').getByTestId('flag-choice-feedback')).toContainText(/^Your choice: \S/);
+  await expect(page.locator('.flag-choice--correct-answer').getByTestId('flag-choice-feedback')).toContainText(/^Correct: \S/);
   await expect(flagMap).toHaveAttribute('data-highlight-tone', /correct|wrong/);
   await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByTestId('flag-choice-feedback')).toHaveCount(0);
   await expect(flagMap).toHaveAttribute('data-highlight-tone', 'target');
-  await expect
-    .poll(async () => await flagMap.getAttribute('data-target-cue-id'))
-    .not.toBe(firstFlagCueId);
+  await expectNewTargetFocus(flagMap, wrongFlagQuestion.targetId, wrongFlagQuestion.focusKey);
+  const secondFlagCueId = await flagMap.getAttribute('data-target-cue-id');
+  const secondFlagFocusKey = await flagMap.getAttribute('data-focus-request-key');
+  await page.locator('.flag-choice').first().click();
+  await page.getByRole('button', { name: 'Check answer' }).click();
+  await expectCommittedFeedback(page);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expectNewTargetFocus(flagMap, secondFlagCueId, secondFlagFocusKey);
   await expect(page.getByTestId('target-icon')).toHaveCount(0);
 });
 

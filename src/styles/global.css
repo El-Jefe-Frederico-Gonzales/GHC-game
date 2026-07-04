@@ -938,6 +938,13 @@ select:focus-visible,
   white-space: nowrap;
 }
 
+.text-answer-correction {
+  color: #8a0010;
+  font-size: 0.74rem;
+  font-weight: 850;
+  line-height: 1.15;
+}
+
 .flag-choice-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(3.6rem, 1fr));
@@ -962,10 +969,43 @@ select:focus-visible,
   border-color: #23704b;
 }
 
+.flag-choice--selected-correct,
+.flag-choice--correct-answer {
+  border-color: #168447;
+  background: #e1f6e6;
+  box-shadow: 0 0.45rem 1rem rgb(22 132 71 / 18%);
+}
+
+.flag-choice--selected-wrong {
+  border-color: #c51e2e;
+  background: #ffe1df;
+  box-shadow: 0 0.45rem 1rem rgb(197 30 46 / 16%);
+}
+
 .flag-choice img {
   width: 3.4rem;
   height: 2.55rem;
   object-fit: contain;
+}
+
+.flag-choice__feedback {
+  max-width: 5.8rem;
+  overflow: hidden;
+  color: #17332a;
+  font-size: 0.58rem;
+  font-weight: 850;
+  line-height: 1.05;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.flag-choice--selected-wrong .flag-choice__feedback {
+  color: #8a0010;
+}
+
+.flag-choice--selected-correct .flag-choice__feedback,
+.flag-choice--correct-answer .flag-choice__feedback {
+  color: #11633a;
 }
 
 .game-bar__feedback {
